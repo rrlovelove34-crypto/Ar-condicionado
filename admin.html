@@ -67,7 +67,8 @@
   .stat .ic{width:38px;height:38px;border-radius:10px;background:var(--ac-s);color:var(--ac);display:grid;place-items:center;font-size:18px;margin-bottom:4px}
 
   label{display:block;font-size:12.5px;font-weight:600;margin:14px 0 6px;color:#334155}
-  .inp,input[type=text],input[type=email]{width:100%;padding:11px 13px;border:1px solid var(--ln);border-radius:10px;font-size:14px;background:#fff;transition:.15s}
+  .inp,input[type=text],input[type=email],textarea{width:100%;padding:11px 13px;border:1px solid var(--ln);border-radius:10px;font-size:14px;background:#fff;transition:.15s;font-family:inherit}
+  textarea{min-height:76px;line-height:1.5;resize:vertical}
   .inp:focus,input:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 3px var(--ac-s)}
   .field-hint{font-size:12px;color:var(--mut);margin-top:5px}
   .uploader{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
@@ -239,7 +240,7 @@
           <label>Texto promocional</label>
           <input type="text" id="footerInfo2" placeholder="Acompanhe nossas promoções e novidades"/>
           <label>Razão social / CNPJ</label>
-          <input type="text" id="footerInfo3" placeholder="Razão Social — CNPJ 00.000.000/0001-00"/>
+          <textarea id="footerInfo3" rows="3" placeholder="Razão Social — CNPJ 00.000.000/0001-00"></textarea>
           <label>Endereço</label>
           <input type="text" id="footerAddress" placeholder="Rua Exemplo, 123 - Centro"/>
           <label>CEP / Cidade</label>
