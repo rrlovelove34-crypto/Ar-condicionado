@@ -10,7 +10,7 @@
     footerInfo3: "Razão Social — CNPJ 00.000.000/0001-00",
     footerAddress: "Rua Exemplo, 123 - Centro",
     footerCep: "CEP 00000-000 — Cidade / UF",
-    favicon: "", metaDescription: "", whatsapp: "55 28 99939-0145",
+    favicon: "", metaDescription: "", whatsapp: "999999",
     sym1Text: "", sym1Img: "", sym1Link: "", sym2Text: "", sym2Img: "", sym2Link: "",
     sym1M: { h: 28, x: 0, y: 0 }, sym1D: { h: 28, x: 0, y: 0 }, sym2M: { h: 28, x: 0, y: 0 }, sym2D: { h: 28, x: 0, y: 0 },
     logoM: { w: 150, x: 0, y: 0 }, logoD: { w: 114, x: 0, y: 0 },
@@ -169,8 +169,9 @@
     for (i = 0; i < els.length; i++) { els[i].setAttribute("alt", cfg.brand || ""); els[i].removeAttribute("data-src"); }
     els = document.querySelectorAll('[data-cfg="brand"]'); for (i = 0; i < els.length; i++) els[i].textContent = cfg.brand || "";
     setField("footerSocial", cfg.footerSocial); setField("footerInfo2", cfg.footerInfo2); setField("footerInfo3", cfg.footerInfo3);
-    var mail = document.querySelector('[data-cfg="footerEmail"]');
-    if (mail) { mail.textContent = cfg.footerEmail || ""; if (cfg.footerEmail) mail.setAttribute("href", "mailto:" + cfg.footerEmail); }
+    // um único e-mail de contato vale em todo o site: preenche TODOS os campos de e-mail da página
+    els = document.querySelectorAll('[data-cfg="footerEmail"]');
+    for (i = 0; i < els.length; i++) { els[i].textContent = cfg.footerEmail || ""; if (cfg.footerEmail && els[i].tagName === "A") els[i].setAttribute("href", "mailto:" + cfg.footerEmail); }
     els = document.querySelectorAll('[data-cfg="prodimg"]');
     for (i = 0; i < els.length; i++) {
       var im = els[i], id = im.getAttribute("data-prod"), p = cfg.products && cfg.products[id];
