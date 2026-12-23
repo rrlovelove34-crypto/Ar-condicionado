@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Painel Admin</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --panel:#fff; --ink:#0f172a; --mut:#64748b; --ln:#e5e7eb;
+    --ac:#4f46e5; --ac2:#6366f1; --ac-s:#eef2ff; --ok:#16a34a; --okbg:#dcfce7;
+    --warn:#b45309; --warnbg:#fef3c7; --rad:14px; --sb:248px;
+    --sh:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.1);
+    --sh2:0 10px 30px rgba(16,24,40,.12);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+  a{color:inherit}
+  .app{display:grid;grid-template-columns:var(--sb) 1fr;min-height:100vh}
+
+  /* Sidebar */
+  .side{background:#0b1220;color:#cbd5e1;padding:18px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+  .brand{display:flex;align-items:center;gap:10px;padding:6px 8px 16px;border-bottom:1px solid #1e293b;margin-bottom:10px}
+  .brand .dot{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--ac),var(--ac2));display:grid;place-items:center;color:#fff;font-weight:800}
+  .brand b{color:#fff;font-size:15px}
+  .brand small{display:block;color:#64748b;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+  .nav{display:flex;flex-direction:column;gap:2px}
+  .nav a{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;cursor:pointer;color:#94a3b8;font-weight:500;text-decoration:none;transition:.15s}
+  .nav a .ic{width:18px;text-align:center;opacity:.9}
+  .nav a:hover{background:#111b2e;color:#e2e8f0}
+  .nav a.on{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;box-shadow:var(--sh)}
+  .side .foot{margin-top:auto;font-size:11px;color:#475569;padding:10px 8px}
+
+  /* Topbar */
+  .main{display:flex;flex-direction:column;min-width:0}
+  .top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.85);backdrop-filter:blur(8px);border-bottom:1px solid var(--ln);padding:12px 24px;display:flex;align-items:center;gap:14px}
+  .top h1{font-size:16px;margin:0;font-weight:700}
+  .top .sp{flex:1}
+  .mini{display:flex;align-items:center;gap:9px;padding:5px 10px;border:1px solid var(--ln);border-radius:999px;background:#fff}
+  .mini img{width:24px;height:24px;object-fit:contain;border-radius:5px}
+  .mini b{font-size:13px}
+  .content{padding:24px;max-width:1040px;width:100%;margin:0 auto}
+  .hamb{display:none}
+
+  /* Buttons */
+  .btn{display:inline-flex;align-items:center;gap:7px;background:var(--ac);color:#fff;border:0;padding:10px 15px;border-radius:10px;cursor:pointer;font-size:13.5px;font-weight:600;transition:.15s;box-shadow:var(--sh)}
+  .btn:hover{filter:brightness(1.06);transform:translateY(-1px)}
+  .btn.sec{background:#fff;color:var(--ink);border:1px solid var(--ln);box-shadow:none}
+  .btn.sec:hover{background:#f8fafc}
+  .btn.ghost{background:transparent;color:var(--mut);box-shadow:none;border:1px solid transparent}
+  .btn.sm{padding:7px 11px;font-size:12.5px}
+  .dotdirty{width:8px;height:8px;border-radius:50%;background:#f59e0b;display:none}
+  .dotdirty.on{display:inline-block}
+
+  /* Panels & cards */
+  .pane{display:none;animation:fade .2s ease}
+  .pane.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .grid{display:grid;gap:16px}
+  .cols-3{grid-template-columns:repeat(3,1fr)}
+  .card{background:var(--panel);border:1px solid var(--ln);border-radius:var(--rad);padding:20px;box-shadow:var(--sh)}
+  .card h2{font-size:15px;margin:0 0 3px}
+  .card .sub{color:var(--mut);font-size:13px;margin:0 0 16px}
+  .stat{display:flex;flex-direction:column;gap:6px}
+  .stat .k{color:var(--mut);font-size:12.5px;font-weight:600}
+  .stat .v{font-size:28px;font-weight:800;letter-spacing:-.02em}
+  .stat .ic{width:38px;height:38px;border-radius:10px;background:var(--ac-s);color:var(--ac);display:grid;place-items:center;font-size:18px;margin-bottom:4px}
+
+  label{display:block;font-size:12.5px;font-weight:600;margin:14px 0 6px;color:#334155}
+  .inp,input[type=text],input[type=email]{width:100%;padding:11px 13px;border:1px solid var(--ln);border-radius:10px;font-size:14px;background:#fff;transition:.15s}
+  .inp:focus,input:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 3px var(--ac-s)}
+  .field-hint{font-size:12px;color:var(--mut);margin-top:5px}
+  .uploader{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+  .drop{border:1.5px dashed var(--ln);border-radius:12px;padding:10px 14px;font-size:13px;color:var(--mut);cursor:pointer}
+  .drop:hover{border-color:var(--ac);color:var(--ac)}
+  .prev{width:88px;height:62px;object-fit:contain;border:1px solid var(--ln);border-radius:10px;background:repeating-conic-gradient(#f1f5f9 0 25%,#fff 0 50%) 50%/16px 16px}
+
+  /* Products */
+  .ptools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+  .ptools .search{flex:1;min-width:220px;position:relative}
+  .ptools .search input{padding-left:36px}
+  .ptools .search .mg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#94a3b8}
+  .pgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .pcard{border:1px solid var(--ln);border-radius:12px;padding:12px;display:flex;gap:12px;background:#fff;transition:.15s}
+  .pcard:hover{box-shadow:var(--sh);border-color:#d6d9e0}
+  .pcard img.ph{width:70px;height:70px;object-fit:contain;border:1px solid var(--ln);border-radius:9px;background:#fff;flex:none}
+  .pcard .meta{min-width:0;flex:1}
+  .pcard .nm{font-size:13px;font-weight:600;line-height:1.3;margin-bottom:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .pcard .id{font-size:11px;color:#94a3b8;margin-bottom:7px}
+  .pcard input[type=text]{padding:7px 9px;font-size:12.5px}
+  .pcard .acts{display:flex;gap:6px;margin-top:7px}
+  .badge{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;vertical-align:middle}
+  .badge.cdn{background:var(--ac-s);color:#3730a3}
+  .badge.own{background:var(--okbg);color:#166534}
+
+  .note{background:var(--warnbg);color:var(--warn);border:1px solid #fde68a;border-radius:10px;padding:11px 13px;font-size:12.5px;margin-bottom:16px}
+
+  /* toast */
+  .toasts{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:10px;z-index:60}
+  .toast{background:#0b1220;color:#fff;padding:12px 16px;border-radius:11px;box-shadow:var(--sh2);font-size:13px;display:flex;align-items:center;gap:9px;animation:pop .25s ease}
+  .toast.ok{background:#065f46}
+  @keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  @media(max-width:860px){
+    .app{grid-template-columns:1fr}
+    .side{position:fixed;left:0;top:0;width:var(--sb);z-index:50;transform:translateX(-100%);transition:.2s}
+    .side.open{transform:none}
+    .hamb{display:inline-grid}
+    .cols-3{grid-template-columns:1fr}
+    .pgrid{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="side" id="side">
+    <div class="brand"><span class="dot">⚙</span><div><b>Painel Admin</b><small>Loja</small></div></div>
+    <nav class="nav" id="nav">
+      <a data-tab="overview" class="on"><span class="ic">▣</span> Visão geral</a>
+      <a data-tab="marca"><span class="ic">◈</span> Marca</a>
+      <a data-tab="rodape"><span class="ic">☰</span> Rodapé</a>
+      <a data-tab="produtos"><span class="ic">▦</span> Produtos</a>
+      <a data-tab="dados"><span class="ic">⇅</span> Publicar</a>
+    </nav>
+    <div class="foot">Alterações salvas neste navegador.<br>Publique via config.json.</div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="top">
+      <button class="btn ghost hamb" id="hamb">☰</button>
+      <h1 id="title">Visão geral</h1>
+      <span class="sp"></span>
+      <div class="mini"><img id="miniLogo" alt=""/><b id="miniBrand">SUA MARCA</b></div>
+      <a class="btn sec sm" href="index.html" target="_blank" rel="noopener">Ver site ↗</a>
+      <button class="btn" id="save"><span class="dotdirty" id="dirty"></span> Salvar</button>
+    </div>
+
+    <div class="content">
+      <!-- OVERVIEW -->
+      <section class="pane on" data-pane="overview">
+        <div class="grid cols-3" style="margin-bottom:16px">
+          <div class="card stat"><div class="ic">▦</div><span class="k">Produtos no catálogo</span><span class="v" id="stProd">—</span></div>
+          <div class="card stat"><div class="ic">◈</div><span class="k">Imagens personalizadas</span><span class="v" id="stOwn">—</span></div>
+          <div class="card stat"><div class="ic">✓</div><span class="k">Campos do rodapé</span><span class="v" id="stFoot">4</span></div>
+        </div>
+        <div class="card">
+          <h2>Bem-vindo 👋</h2>
+          <p class="sub">Configure a loja pelos atalhos abaixo. Nada é publicado até você exportar o config.json.</p>
+          <div class="grid cols-3">
+            <button class="btn sec" data-go="marca">◈ Definir marca e logo</button>
+            <button class="btn sec" data-go="produtos">▦ Gerenciar imagens</button>
+            <button class="btn sec" data-go="dados">⇅ Publicar config.json</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- MARCA -->
+      <section class="pane" data-pane="marca">
+        <div class="card" style="margin-bottom:16px">
+          <h2>Identidade da marca</h2>
+          <p class="sub">Substitui “Fujioka” no logo, no título da aba e no alt.</p>
+          <label>Nome da marca</label>
+          <input type="text" id="brand" placeholder="Ex.: ClimaFrio Ar-Condicionado"/>
+          <label>Complemento do título da aba (opcional)</label>
+          <input type="text" id="titleSuffix" placeholder="Ex.: Ar Condicionado e Climatização"/>
+          <div class="field-hint">Título da aba: <span id="titlePrev" style="color:#334155"></span></div>
+        </div>
+        <div class="card">
+          <h2>Logo</h2>
+          <p class="sub">Envie uma imagem ou cole o link. Vazio = placeholder.</p>
+          <div class="uploader">
+            <img class="prev" id="logoPrev" alt="logo"/>
+            <div style="flex:1;min-width:240px">
+              <label>Link da imagem</label>
+              <input type="text" id="logo" placeholder="https://…"/>
+              <label>…ou enviar arquivo</label>
+              <label class="drop" for="logoFile">⬆︎ Escolher arquivo de imagem</label>
+              <input type="file" id="logoFile" accept="image/*" hidden/>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RODAPÉ -->
+      <section class="pane" data-pane="rodape">
+        <div class="card">
+          <h2>Campos do rodapé</h2>
+          <p class="sub">É aqui que ficavam os “Campo a preencher”.</p>
+          <label>E-mail de contato</label>
+          <input type="email" id="footerEmail" placeholder="contato@suamarca.com.br"/>
+          <label>Título de redes sociais</label>
+          <input type="text" id="footerSocial" placeholder="REDES SOCIAIS"/>
+          <label>Texto promocional</label>
+          <input type="text" id="footerInfo2" placeholder="Acompanhe nossas promoções e novidades"/>
+          <label>Razão social / CNPJ</label>
+          <input type="text" id="footerInfo3" placeholder="Razão Social — CNPJ 00.000.000/0001-00"/>
+        </div>
+      </section>
+
+      <!-- PRODUTOS -->
+      <section class="pane" data-pane="produtos">
+        <div class="card">
+          <h2>Imagem dos produtos</h2>
+          <p class="sub">Padrão: imagem original (CDN) — leve. Troque por upload ou link quando quiser; vazio volta ao padrão.</p>
+          <div class="ptools">
+            <div class="search"><span class="mg">⌕</span><input type="text" id="psearch" placeholder="Buscar por nome ou código…"/></div>
+            <span class="badge cdn" id="cntCdn">0 padrão</span>
+            <span class="badge own" id="cntOwn">0 personalizadas</span>
+          </div>
+          <div class="pgrid" id="plist"></div>
+        </div>
+      </section>
+
+      <!-- DADOS -->
+      <section class="pane" data-pane="dados">
+        <div class="card">
+          <h2>Publicar para todos os visitantes</h2>
+          <p class="sub">Salvar aplica só neste navegador. Para o site público, exporte e suba o arquivo.</p>
+          <div class="note">Suba o arquivo exportado em <b>assets/config.json</b> via FTP. É o que todos os visitantes vão enxergar.</div>
+          <div class="grid cols-3">
+            <button class="btn" id="export">⬇︎ Exportar config.json</button>
+            <button class="btn sec" id="import">⬆︎ Importar config.json</button>
+            <button class="btn sec" id="reset">↺ Restaurar padrão</button>
+          </div>
+          <input type="file" id="importFile" accept="application/json,.json" hidden/>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+<div class="toasts" id="toasts"></div>
+
+<script>
+(function(){
+  "use strict";
+  var LS="siteConfig", PH="assets/placeholder-prod.svg", LPH="assets/placeholder-logo.svg";
+  var DEFAULTS={brand:"SUA MARCA",titleSuffix:"",logo:"",footerEmail:"contato@suamarca.com.br",
+    footerSocial:"REDES SOCIAIS",footerInfo2:"Acompanhe nossas promoções e novidades",
+    footerInfo3:"Razão Social — CNPJ 00.000.000/0001-00",products:{}};
+  var cfg={}, products=[], dirty=false;
+  var $=function(s){return document.querySelector(s);};
+  function clone(o){return JSON.parse(JSON.stringify(o));}
+
+  // ---- toast ----
+  function toast(msg,ok){var t=document.createElement("div");t.className="toast"+(ok?" ok":"");t.innerHTML=(ok?"✓ ":"")+msg;
+    $("#toasts").appendChild(t);setTimeout(function(){t.style.opacity="0";t.style.transition=".4s";setTimeout(function(){t.remove();},400);},2600);}
+
+  // ---- load ----
+  function load(){
+    var l=null;try{l=JSON.parse(localStorage.getItem(LS)||"null");}catch(e){}
+    if(l){cfg=Object.assign(clone(DEFAULTS),l);cfg.products=l.products||{};start();}
+    else fetch("assets/config.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():null;})
+      .then(function(j){cfg=Object.assign(clone(DEFAULTS),j||{});cfg.products=(j&&j.products)||{};start();})
+      .catch(function(){cfg=clone(DEFAULTS);start();});
+  }
+  function start(){fillForm();loadProducts();setDirty(false);}
+
+  // ---- nav ----
+  var titles={overview:"Visão geral",marca:"Marca",rodape:"Rodapé",produtos:"Produtos",dados:"Publicar"};
+  function go(tab){
+    document.querySelectorAll("#nav a").forEach(function(a){a.classList.toggle("on",a.getAttribute("data-tab")===tab);});
+    document.querySelectorAll("[data-pane]").forEach(function(s){s.classList.toggle("on",s.getAttribute("data-pane")===tab);});
+    $("#title").textContent=titles[tab]||"";$("#side").classList.remove("open");
+    if(tab==="overview")stats();
+  }
+  document.querySelectorAll("#nav a").forEach(function(a){a.onclick=function(e){e.preventDefault();go(a.getAttribute("data-tab"));};});
+  document.querySelectorAll("[data-go]").forEach(function(b){b.onclick=function(){go(b.getAttribute("data-go"));};});
+  $("#hamb").onclick=function(){$("#side").classList.toggle("open");};
+
+  // ---- form ----
+  var ids=["brand","titleSuffix","logo","footerEmail","footerSocial","footerInfo2","footerInfo3"];
+  function fillForm(){ids.forEach(function(k){var el=$("#"+k);if(el)el.value=cfg[k]||"";});sync();}
+  function readForm(){ids.forEach(function(k){var el=$("#"+k);if(el)cfg[k]=el.value;});}
+  function sync(){
+    $("#miniBrand").textContent=cfg.brand||"SUA MARCA";
+    $("#miniLogo").src=cfg.logo||LPH;
+    $("#logoPrev").src=cfg.logo||LPH;
+    $("#titlePrev").textContent=(cfg.brand||"SUA MARCA")+(cfg.titleSuffix?" - "+cfg.titleSuffix:"");
+  }
+  ["brand","titleSuffix"].forEach(function(k){var e=$("#"+k);e&&e.addEventListener("input",function(){cfg[k]=this.value;sync();});});
+  $("#logo").addEventListener("input",function(){cfg.logo=this.value;sync();});
+  $("#logoFile").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();
+    r.onload=function(){cfg.logo=r.result;$("#logo").value="";sync();setDirty(true);toast("Logo carregado");};r.readAsDataURL(f);});
+
+  // ---- products ----
+  function loadProducts(){fetch("assets/products.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():[];})
+    .then(function(l){products=l||[];render("");stats();}).catch(function(){products=[];});}
+  function ownCount(){var n=0;for(var k in cfg.products)if(cfg.products[k]&&cfg.products[k].img)n++;return n;}
+  function render(q){
+    var box=$("#plist");box.innerHTML="";q=(q||"").toLowerCase();
+    products.filter(function(p){return !q||(p.name||"").toLowerCase().indexOf(q)>=0||p.id.indexOf(q)>=0;})
+    .forEach(function(p){
+      var ov=(cfg.products[p.id]&&cfg.products[p.id].img)||"";
+      var div=document.createElement("div");div.className="pcard";
+      div.innerHTML='<img class="ph" src="'+esc(ov||p.thumb||PH)+'" onerror="this.src=\''+PH+'\'" alt=""/>'+
+        '<div class="meta"><div class="nm">'+escH(p.name)+'</div>'+
+        '<div class="id">#'+p.id+' <span class="badge '+(ov?"own":"cdn")+'">'+(ov?"sua imagem":"padrão")+'</span></div>'+
+        '<input type="text" placeholder="Colar link da imagem…" value="'+esc(ov&&ov.indexOf("data:")!==0?ov:"")+'"/>'+
+        '<div class="acts"><label class="btn sec sm" style="cursor:pointer">⬆︎ Enviar<input type="file" accept="image/*" hidden/></label>'+
+        '<button class="btn ghost sm rm">Remover</button></div></div>';
+      var txt=div.querySelector('input[type=text]'),file=div.querySelector('input[type=file]'),img=div.querySelector('img.ph'),badge=div.querySelector('.badge'),rm=div.querySelector('.rm');
+      function mark(v){badge.className="badge "+(v?"own":"cdn");badge.textContent=v?"sua imagem":"padrão";}
+      txt.addEventListener("input",function(){setP(p.id,this.value);img.src=this.value||p.thumb||PH;mark(this.value);setDirty(true);stats();});
+      file.addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();
+        r.onload=function(){setP(p.id,r.result);img.src=r.result;txt.value="";mark(true);setDirty(true);stats();toast("Imagem carregada");};r.readAsDataURL(f);});
+      rm.addEventListener("click",function(){setP(p.id,"");txt.value="";img.src=p.thumb||PH;mark(false);setDirty(true);stats();});
+      box.appendChild(div);
+    });
+  }
+  function setP(id,v){if(!v)delete cfg.products[id];else cfg.products[id]={img:v};}
+  $("#psearch").addEventListener("input",function(){render(this.value);});
+  function stats(){var own=ownCount();$("#stProd")&&($("#stProd").textContent=products.length);
+    $("#stOwn")&&($("#stOwn").textContent=own);
+    $("#cntOwn").textContent=own+" personalizadas";$("#cntCdn").textContent=(products.length-own)+" padrão";}
+
+  function esc(s){return(s||"").replace(/"/g,"&quot;");}
+  function escH(s){return(s||"").replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c];});}
+
+  // ---- dirty / save ----
+  function setDirty(v){dirty=v;$("#dirty").classList.toggle("on",v);}
+  document.addEventListener("input",function(e){if(e.target.closest(".content"))setDirty(true);});
+  $("#save").onclick=function(){readForm();localStorage.setItem(LS,JSON.stringify(cfg));setDirty(false);toast("Salvo neste navegador",true);};
+
+  // ---- export / import / reset ----
+  $("#export").onclick=function(){readForm();var b=new Blob([JSON.stringify(cfg,null,2)],{type:"application/json"});
+    var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="config.json";a.click();toast("config.json exportado",true);};
+  $("#import").onclick=function(){$("#importFile").click();};
+  $("#importFile").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();
+    r.onload=function(){try{var j=JSON.parse(r.result);cfg=Object.assign(clone(DEFAULTS),j);cfg.products=j.products||{};fillForm();render($("#psearch").value);stats();setDirty(true);toast("Importado — revise e salve");}catch(err){toast("JSON inválido");}};r.readAsText(f);});
+  $("#reset").onclick=function(){if(!confirm("Restaurar tudo para o padrão?"))return;localStorage.removeItem(LS);cfg=clone(DEFAULTS);fillForm();render("");stats();setDirty(true);toast("Padrão restaurado");};
+
+  // beforeunload guard
+  window.addEventListener("beforeunload",function(e){if(dirty){e.preventDefault();e.returnValue="";}});
+
+  load();
+})();
+</script>
+</body>
+</html>

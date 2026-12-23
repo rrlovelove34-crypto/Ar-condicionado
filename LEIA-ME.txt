@@ -1,0 +1,22 @@
+SITE — TEMPLATE REBRANDÁVEL + PAINEL ADMIN
+==========================================
+
+COMO HOSPEDAR
+- Suba TODO o conteúdo desta pasta para a raiz do seu domínio via FTP
+  (index.html, admin.html, a pasta p/ e a pasta assets/).
+- Teste local (opcional): node server.js  ->  http://localhost:8090/
+
+PAINEL ADMIN  (seu-dominio.com/admin.html)
+- Marca: nome + logo (upload ou link).
+- Rodapé: e-mail, redes sociais, texto e razão social/CNPJ (os antigos "Campo a preencher").
+- Produtos: imagem de cada produto. Padrão = imagem original (CDN), leve.
+  Troque por upload OU link quando quiser; campo vazio volta ao padrão.
+- Salvar  -> aplica só NESTE navegador (pré-visualização).
+- Publicar -> "Exportar config.json" e suba o arquivo em assets/config.json via FTP.
+  É esse arquivo que todos os visitantes enxergam.
+
+OBSERVAÇÕES
+- O logo da Fujioka foi substituído por um placeholder; nome, título e rodapé
+  são definidos no painel. As fotos de produto usam o link original por padrão.
+- O CSS do layout ainda é carregado do CDN. Se quiser 100% independente,
+  me envie o arquivo de CSS (ou habilite acesso de rede) que eu localizo.
