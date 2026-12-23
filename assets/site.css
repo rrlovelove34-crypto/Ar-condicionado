@@ -219,3 +219,16 @@ img.vtex-store-components-3-x-logoImage[data-cfg="logo"]{width:var(--ld-w,114px)
 .d-login{display:flex;align-items:center;gap:12px;align-self:center;margin:auto 0;padding:0;border:0;background:none;cursor:pointer;font-family:Rubik,Arial,sans-serif;font-size:13px;line-height:12px;font-weight:300;color:#6b6b6b;text-align:left;white-space:nowrap;flex:none}
 .d-login svg{width:24px;height:24px;color:#c9c9c9;flex:none}
 @media (max-width:900px){.d-login span{display:none}}
+
+/* rodape ajustavel no painel: altura da parte cinza e tamanho dos icones */
+@media (min-width:769px){
+  .vtex-flex-layout-0-x-flexRow--footer-bottom{padding-top:var(--fdt,44px) !important;padding-bottom:var(--fdb,53px) !important}
+  .vtex-list-context-0-x-list--footer-icons-payment{zoom:var(--fdp,1)}
+  .vtex-list-context-0-x-list--footer-icons-social{zoom:var(--fds,1)}
+}
+@media (max-width:768px){
+  #m-footer-custom .mf-gray{padding-top:var(--fmt,26px);padding-bottom:var(--fmb,32px)}
+  #m-footer-custom .mf-pay{max-width:min(100%,calc(var(--fmp,1)*230px + 44px))}
+  #m-footer-custom .mf-pay img{width:calc(var(--fmp,1)*46px);height:calc(var(--fmp,1)*30px)}
+  #m-footer-custom .mf-icons svg{width:calc(var(--fms,1)*24px);height:calc(var(--fms,1)*24px)}
+}

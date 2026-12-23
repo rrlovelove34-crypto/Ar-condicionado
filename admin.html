@@ -116,6 +116,7 @@
   .seg button{border:0;background:#fff;padding:9px 16px;font-weight:600;cursor:pointer}.seg button.on{background:var(--ac);color:#fff}
   .pvbox{border:1px solid var(--ln);border-radius:12px;overflow:hidden;background:#f4f4f4;margin:0 auto;position:relative}
   .pvbox iframe{border:0;display:block;transform-origin:0 0;pointer-events:none}
+  .fh{position:absolute;left:0;right:0;height:22px;margin-top:-11px;cursor:ns-resize;touch-action:none;display:none;align-items:center;justify-content:center}.fh::before{content:"";position:absolute;left:0;right:0;top:10px;height:2px;background:var(--ac)}.fh i{position:relative;width:54px;height:12px;border-radius:6px;background:var(--ac);border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
   #logoCtl input[type=range]{width:100%;accent-color:var(--ac)}#logoCtl output{float:right;color:var(--mut)}
   .pcard .two{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}.pcard .two label{margin:0;font-size:11px}
   .pcard .dup{border-color:#dc2626 !important}
@@ -237,10 +238,19 @@
           <input type="text" id="footerCep" placeholder="CEP 00000-000 — Cidade / UF"/>
         </div>
         <div class="card">
-          <h2>Símbolos do rodapé</h2>
-          <p class="sub">Aparecem na faixa cinza, abaixo das formas de pagamento. Sem link nem texto, o espaço some.</p>
+          <h2>Parte cinza e ícones</h2>
+          <p class="sub">Arraste as barras azuis na prévia para aumentar a parte cinza para cima ou para baixo, ou use os controles. Celular e computador têm medidas separadas.</p>
           <div class="seg" id="symSeg"><button type="button" data-sd="M" class="on">Celular</button><button type="button" data-sd="D">Computador</button></div>
-          <div class="pvbox" id="pfbox" style="margin-bottom:18px"><iframe id="pf" title="Prévia do rodapé" scrolling="no" tabindex="-1"></iframe></div>
+          <div class="pvbox" id="pfbox" style="margin-bottom:18px"><iframe id="pf" title="Prévia do rodapé" scrolling="no" tabindex="-1"></iframe><div class="fh" id="fhT" title="Arraste para cima ou para baixo"><i></i></div><div class="fh" id="fhB" title="Arraste para cima ou para baixo"><i></i></div></div>
+          <div class="syms">
+            <div><label for="ft">Aumentar para cima <output id="oft"></output></label><input type="range" id="ft" min="0" max="200"/></div>
+            <div><label for="fb">Aumentar para baixo <output id="ofb"></output></label><input type="range" id="fb" min="0" max="200"/></div>
+            <div><label for="fp">Ícones de pagamento <output id="ofp"></output></label><input type="range" id="fp" min="20" max="80"/></div>
+            <div><label for="fs">Ícones das redes sociais <output id="ofs"></output></label><input type="range" id="fs" min="14" max="60"/></div>
+          </div>
+          <button type="button" class="btn sec sm" id="fReset" style="margin-top:12px">Voltar ao padrão</button>
+          <h2 style="margin-top:28px">Símbolos do rodapé</h2>
+          <p class="sub">Aparecem na parte cinza, abaixo das formas de pagamento. Sem link nem texto, o espaço some.</p>
           <div class="syms">
           <div><h3>Esquerda</h3>
             <label for="sym1Img">Link do SVG ou imagem</label><input type="text" id="sym1Img" placeholder="https://…/logo.svg"/><p class="symmsg" id="symMsg1"></p>
@@ -303,7 +313,7 @@
     footerSocial:"REDES SOCIAIS",footerInfo2:"Acompanhe nossas promoções e novidades",
     footerInfo3:"Razão Social — CNPJ 00.000.000/0001-00",
     footerAddress:"Rua Exemplo, 123 - Centro",footerCep:"CEP 00000-000 — Cidade / UF",
-    favicon:"",metaDescription:"",sym1Text:"",sym1Img:"",sym1Link:"",sym2Text:"",sym2Img:"",sym2Link:"",sym1M:{h:28,x:0,y:0},sym1D:{h:28,x:0,y:0},sym2M:{h:28,x:0,y:0},sym2D:{h:28,x:0,y:0},logoM:{w:150,x:0,y:0},logoD:{w:114,x:0,y:0},products:{}};
+    favicon:"",metaDescription:"",sym1Text:"",sym1Img:"",sym1Link:"",sym2Text:"",sym2Img:"",sym2Link:"",sym1M:{h:28,x:0,y:0},sym1D:{h:28,x:0,y:0},sym2M:{h:28,x:0,y:0},sym2D:{h:28,x:0,y:0},footM:{t:26,b:32,p:46,s:24},footD:{t:44,b:53,p:34,s:24},logoM:{w:150,x:0,y:0},logoD:{w:114,x:0,y:0},products:{}};
   var cfg={}, products=[], dirty=false;
   var $=function(s){return document.querySelector(s);};
   // reduz a foto antes de guardar (o navegador só guarda cerca de 5 MB)
@@ -359,14 +369,27 @@
   $("#faviconFile").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;readImg(f,128,function(d){cfg.favicon=d;$("#favicon").value="";sync();setDirty(true);toast("Ícone carregado");});});
 
   // ---- símbolos do rodapé: tamanho e posição com prévia ao vivo ----
-  var sdev="M";
+  var sdev="M",ffocus="",fk=1,fgray=0;
+  function fo(){var k="foot"+sdev;cfg[k]=Object.assign({},DEFAULTS[k],cfg[k]);return cfg[k];}
   function so(n){var k="sym"+n+sdev;if(!cfg[k])cfg[k]=clone(DEFAULTS[k]);return cfg[k];}
-  function postF(){var f=$("#pf");if(!f.src)return;var o={};[1,2].forEach(function(n){["Text","Img","Link"].forEach(function(k){o["sym"+n+k]=$("#sym"+n+k).value;});["M","D"].forEach(function(d){o["sym"+n+d]=cfg["sym"+n+d];});});
-    f.contentWindow.postMessage({type:"foot-preview",cfg:o},location.origin);}
-  function fitF(){var b=$("#pfbox"),w=b.parentNode.clientWidth-40;if(w<50)return;var W=sdev==="M"?375:1280,H=sdev==="M"?330:360,k=Math.min(1,w/W),f=$("#pf");
+  function postF(){var f=$("#pf");if(!f.src)return;var o={};[1,2].forEach(function(n){["Text","Img","Link"].forEach(function(k){o["sym"+n+k]=$("#sym"+n+k).value;});["M","D"].forEach(function(d){o["sym"+n+d]=cfg["sym"+n+d];});});o.footM=cfg.footM;o.footD=cfg.footD;
+    f.contentWindow.postMessage({type:"foot-preview",cfg:o,focus:ffocus},location.origin);}
+  function fitF(){var b=$("#pfbox"),w=b.parentNode.clientWidth-40;if(w<50)return;var W=sdev==="M"?375:1280,H=Math.min(900,Math.max(sdev==="M"?420:620,Math.ceil(fgray)+110)),k=Math.min(1,w/W),f=$("#pf");fk=k;
     f.style.width=W+"px";f.style.height=H+"px";f.style.transform="scale("+k+")";b.style.width=W*k+"px";b.style.height=H*k+"px";
     if(!f.getAttribute("src"))f.src="index.html?preview=1&foot=1";}
-  function syncSym(){if(!cfg.products)return;[1,2].forEach(function(n){var o=so(n);["h","x","y"].forEach(function(a){$("#s"+n+a).value=o[a];$("#o"+n+a).textContent=o[a]+" px";});});fitF();postF();}
+  function syncSym(){if(!cfg.products)return;[1,2].forEach(function(n){var o=so(n);["h","x","y"].forEach(function(a){$("#s"+n+a).value=o[a];$("#o"+n+a).textContent=o[a]+" px";});});syncFoot();fitF();postF();}
+  // parte cinza e ícones: controles e alças de arrastar na prévia
+  function syncFoot(){var o=fo();["t","b","p","s"].forEach(function(a){$("#f"+a).value=o[a];$("#of"+a).textContent=o[a]+" px";});}
+  function setFoot(a,v){fo()[a]=v;ffocus=a==="s"?"social":"";syncFoot();postF();}
+  ["t","b","p","s"].forEach(function(a){$("#f"+a).addEventListener("input",function(){setFoot(a,+this.value);});});
+  $("#fReset").onclick=function(){cfg["foot"+sdev]=clone(DEFAULTS["foot"+sdev]);ffocus="";syncSym();setDirty(true);};
+  [["#fhT","t",-1],["#fhB","b",1]].forEach(function(h){var el=$(h[0]),y0=null,v0=0;
+    el.addEventListener("pointerdown",function(e){y0=e.clientY;v0=fo()[h[1]];el.setPointerCapture(e.pointerId);e.preventDefault();});
+    el.addEventListener("pointermove",function(e){if(y0===null)return;setFoot(h[1],Math.max(0,Math.min(200,Math.round(v0+h[2]*(e.clientY-y0)/fk))));setDirty(true);});
+    ["pointerup","pointercancel"].forEach(function(t){el.addEventListener(t,function(){y0=null;});});});
+  window.addEventListener("message",function(e){if(e.origin!==location.origin||e.source!==$("#pf").contentWindow||!e.data||e.data.type!=="foot-size")return;
+    var g=e.data.bottom-e.data.top,H=parseFloat($("#pf").style.height)||0;if(Math.abs(g-fgray)>.5){fgray=g;fitF();}
+    [["#fhT",e.data.top],["#fhB",e.data.bottom]].forEach(function(p){var el=$(p[0]),on=p[1]>=0&&p[1]<=H+2;el.style.display=on?"flex":"none";el.style.top=Math.min(p[1]*fk,H*fk-11)+"px";});});
   [1,2].forEach(function(n){
     ["h","x","y"].forEach(function(a){$("#s"+n+a).addEventListener("input",function(){so(n)[a]=+this.value;$("#o"+n+a).textContent=this.value+" px";postF();});});
     $("#s"+n+"r").onclick=function(){cfg["sym"+n+sdev]=clone(DEFAULTS["sym"+n+sdev]);syncSym();setDirty(true);};

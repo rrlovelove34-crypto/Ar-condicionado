@@ -48,12 +48,20 @@
   }
   if (PREVIEW) window.addEventListener("message", function (e) {
     if (e.origin === location.origin && e.source === window.parent && e.data && e.data.type === "logo-preview") applyLogo(e.data.cfg || {});
-    if (e.origin === location.origin && e.source === window.parent && e.data && e.data.type === "foot-preview") { fillSymbols(e.data.cfg || {}); toFooter(); }
+    if (e.origin === location.origin && e.source === window.parent && e.data && e.data.type === "foot-preview") { footFocus = e.data.focus || ""; fillSymbols(e.data.cfg || {}); applyFootSizes(e.data.cfg || {}); toFooter(); }
   });
   // na prévia do rodapé, mantém o fim da página à vista
-  function toFooter() { window.scrollTo(0, document.documentElement.scrollHeight); }
+  var footFocus = "";
+  function visible(sel) { return [].slice.call(document.querySelectorAll(sel)).filter(function (x) { return x.offsetWidth; })[0]; }
+  function toFooter() {
+    var s = footFocus === "social" && visible('.mf-icons,[class*="list--footer-icons-social"]');
+    if (s) s.scrollIntoView({ block: "center" }); else window.scrollTo(0, document.documentElement.scrollHeight);
+    var g = visible('.mf-gray,[class*="flexRow--footer-bottom"]'); if (!g) return;
+    var r = g.getBoundingClientRect(); // o painel usa isto para posicionar as alças de arrastar
+    window.parent.postMessage({ type: "foot-size", top: r.top, bottom: r.bottom }, location.origin);
+  }
   if (PREVIEW && /[?&]foot=1/.test(location.search)) {
-    window.addEventListener("load", toFooter);
+    window.addEventListener("load", toFooter); window.addEventListener("resize", toFooter);
     if (window.ResizeObserver) document.addEventListener("DOMContentLoaded", function () { new ResizeObserver(toFooter).observe(document.body); });
   }
   // selo opcional por produto, sobre a foto principal
@@ -175,6 +183,7 @@
     hideFooterSections();
     buildCustomFooter(cfg);
     fillSymbols(cfg);
+    applyFootSizes(cfg);
     addVoltageFilter();
     wireFilters();
     mobilePaginate();
@@ -337,6 +346,18 @@
         '<div class="foot-symbols"></div></div>';
     document.body.appendChild(el);
     updateCustomFooter(cfg);
+  }
+  // altura da parte cinza (t = espaço em cima, b = embaixo) e tamanho dos ícones (p = pagamento, s = redes), por aparelho
+  var FOOT_SIZE = { M: { t: 26, b: 32, p: 46, s: 24 }, D: { t: 44, b: 53, p: 34, s: 24 } }, FOOT_MAX = { t: 200, b: 200, p: 80, s: 60 };
+  function applyFootSizes(cfg) {
+    ["M", "D"].forEach(function (d) {
+      var o = cfg["foot" + d] || {}, st = document.documentElement.style;
+      Object.keys(FOOT_MAX).forEach(function (k) {
+        var v = o[k] == null || isNaN(+o[k]) ? FOOT_SIZE[d][k] : Math.max(0, Math.min(FOOT_MAX[k], +o[k])), n = "--f" + d.toLowerCase() + k;
+        if (k === "t" || k === "b") st.setProperty(n, v + "px");
+        else st.setProperty(n, v / FOOT_SIZE[d][k]); // ícones: proporção sobre o tamanho original
+      });
+    });
   }
   // dois símbolos do rodapé (texto + imagem por link), definidos no painel; vazios não aparecem
   function fillSymbols(cfg) {
