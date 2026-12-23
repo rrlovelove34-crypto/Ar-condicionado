@@ -22,8 +22,8 @@
 
   var SVG = {
     menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>',
-    user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>',
-    cart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.6"/><circle cx="18" cy="20" r="1.6"/><path d="M2 3h3l2.4 12.4a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.6L23 7H6"/></svg>',
+    user: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="7.5" r="4"/><path d="M4 20.2C4 15.8 7.6 13 12 13s8 2.8 8 7.2a.9.9 0 0 1-.9.8H4.9a.9.9 0 0 1-.9-.8z"/></svg>',
+    cart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h2.3l1.9 11.1a1.5 1.5 0 0 0 1.5 1.25h8.9a1.5 1.5 0 0 0 1.48-1.2L20.6 7H6.2"/><circle cx="9" cy="20" r="1.35"/><circle cx="17" cy="20" r="1.35"/></svg>',
     search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>'
   };
 
@@ -62,7 +62,19 @@
     els = document.querySelectorAll('[data-cfg="prodimg"]');
     for (i = 0; i < els.length; i++) { var id = els[i].getAttribute("data-prod"), p = cfg.products && cfg.products[id];
       if (p && p.img) { els[i].removeAttribute("srcset"); els[i].removeAttribute("data-src"); els[i].removeAttribute("sizes"); els[i].src = p.img; } }
+    tagColumns();
     mountFrete();
+  }
+
+  // marca as colunas da listagem: filtros vs conteúdo (o CSS esconde filtros no mobile)
+  function tagColumns() {
+    var row = document.querySelector('.vtex-flex-layout-0-x-flexRowContent--search-result');
+    if (!row) return;
+    var kids = row.children, i;
+    for (i = 0; i < kids.length; i++) {
+      if (kids[i].querySelector('.vtex-search-result-3-x-gallery')) kids[i].classList.add("f-contentcol");
+      else kids[i].classList.add("f-filtercol");
+    }
   }
   function setField(k, v) { var el = document.querySelector('[data-cfg="' + k + '"]'); if (el && v != null) el.textContent = v; }
 
@@ -79,27 +91,29 @@
     return /\/p\//.test(location.pathname) || !!document.querySelector('.vtex-store-components-3-x-productImageTag--main');
   }
   function mountFrete() {
-    if (!isProductPage() || document.querySelector('.frete-box')) return;
-    var box = document.createElement("div");
-    box.className = "frete-box";
-    box.innerHTML =
-      '<h3>Calcular frete e prazo</h3>' +
-      '<p class="frete-sub">Digite seu CEP — o endereço é preenchido automaticamente. Valores estimados.</p>' +
-      '<div class="frete-row">' +
-        '<input id="frete-cep" inputmode="numeric" maxlength="9" placeholder="00000-000" autocomplete="postal-code"/>' +
-        '<button id="frete-btn" type="button">Calcular</button>' +
-      '</div>' +
-      '<a class="frete-cep-link" href="https://buscacepinter.correios.com.br/app/endereco/index.php" target="_blank" rel="noopener">Não sei meu CEP</a>' +
-      '<div class="frete-addr" id="frete-addr" hidden></div>' +
-      '<div class="frete-msg" id="frete-msg" hidden></div>' +
-      '<ul class="frete-opts" id="frete-opts" hidden></ul>';
-    var anchor = null, btns = document.querySelectorAll("button");
-    for (var i = 0; i < btns.length; i++) if (/adicionar ao carrinho/i.test(btns[i].textContent)) { anchor = btns[i].closest("div"); break; }
-    if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(box, anchor.nextSibling);
-    else (document.querySelector(".vtex-store-components-3-x-container") || document.body).appendChild(box);
+    if (!isProductPage() || document.querySelector(".frete-wrap")) return;
+    // ancora no bloco nativo "Calcular Frete:"
+    var anchor = document.querySelector('[class*="product-shipping-simulator-description"]');
+    if (anchor) anchor = anchor.closest('[class*="flexColChild--product-shipping-simulator"]') || anchor.parentElement;
+    if (!anchor) { var t = document.querySelector('[class*="product-shipping-simulator-title"]'); if (t) anchor = t.closest('[class*="flexCol"]') || t.parentElement; }
+    if (!anchor) { var btns = document.querySelectorAll("button"); for (var i = 0; i < btns.length; i++) if (/adicionar (ao|no) carrinho/i.test(btns[i].textContent)) { anchor = btns[i].closest("div"); break; } }
+    if (!anchor) return;
 
-    var cep = box.querySelector("#frete-cep"), btn = box.querySelector("#frete-btn");
-    var addr = box.querySelector("#frete-addr"), msg = box.querySelector("#frete-msg"), opts = box.querySelector("#frete-opts");
+    var box = document.createElement("div");
+    box.innerHTML =
+      '<div class="frete-wrap">' +
+        '<input class="frete-cep" inputmode="numeric" maxlength="9" placeholder="Digite seu CEP" autocomplete="postal-code"/>' +
+        '<button class="frete-go" type="button" aria-label="Calcular frete">' + SVG.search + '</button>' +
+      '</div>' +
+      '<div class="frete-out">' +
+        '<div class="frete-addr" hidden></div>' +
+        '<div class="frete-msg" hidden></div>' +
+        '<ul class="frete-opts" hidden></ul>' +
+      '</div>';
+    anchor.appendChild(box);
+
+    var cep = box.querySelector(".frete-cep"), btn = box.querySelector(".frete-go");
+    var addr = box.querySelector(".frete-addr"), msg = box.querySelector(".frete-msg"), opts = box.querySelector(".frete-opts");
     cep.addEventListener("input", function () {
       var v = this.value.replace(/\D/g, "").slice(0, 8);
       this.value = v.length > 5 ? v.slice(0, 5) + "-" + v.slice(5) : v;

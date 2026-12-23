@@ -1,28 +1,36 @@
 /* ===== Ajustes de layout / responsividade (carregado por último, sobrepõe o tema) ===== */
 html,body{max-width:100%;overflow-x:hidden}
 
-/* ---- Fotos de produto: impedir colapso (o tema aplica height:100% em contêiner sem altura) ---- */
-img[data-cfg="prodimg"]{height:auto !important;width:100% !important;max-height:320px;object-fit:contain;display:block}
-.vtex-product-summary-2-x-imageContainer,.vtex-product-summary-2-x-imageStackContainer{min-height:0 !important;height:auto !important}
-.vtex-store-components-3-x-productImageTag--main{max-height:460px !important}
+/* ---- Fotos de produto: impedir colapso ---- */
+img[data-cfg="prodimg"]{height:auto !important;width:100% !important;object-fit:contain;display:block}
+.vtex-product-summary-2-x-imageContainer,.vtex-product-summary-2-x-imageStackContainer,.vtex-product-summary-2-x-imageWrapper{min-height:0 !important;height:auto !important;width:100% !important}
+.vtex-product-summary-2-x-container,.vtex-product-summary-2-x-containerNormal,.vtex-product-summary-2-x-element,.vtex-product-summary-2-x-clearLink{width:100% !important;max-width:100% !important}
+.vtex-search-result-3-x-galleryItem>*{width:100% !important}
 
 /* ---- Grade de produtos responsiva ---- */
 .vtex-search-result-3-x-gallery{display:flex;flex-wrap:wrap;align-items:stretch}
-.vtex-search-result-3-x-galleryItem{box-sizing:border-box;width:25% !important}
-@media (max-width:1024px){.vtex-search-result-3-x-galleryItem{width:33.3333% !important}}
-@media (max-width:640px){.vtex-search-result-3-x-galleryItem{width:50% !important}}
+.vtex-search-result-3-x-galleryItem{box-sizing:border-box;flex:0 0 25% !important;width:25% !important}
+@media (max-width:1024px){.vtex-search-result-3-x-galleryItem{flex:0 0 33.3333% !important;width:33.3333% !important}}
+@media (max-width:640px){.vtex-search-result-3-x-galleryItem{flex:0 0 50% !important;width:50% !important}}
 
-/* esconde resquícios de paginação dinâmica */
 [class*="search-fetch-more"],[class*="search-fetch-previous"]{display:none !important}
 
-/* ===== Cabeçalho mobile próprio (menu | logo | login | carrinho) ===== */
+/* ===== Mobile: oculta filtros, grade ocupa tudo, mostra cabeçalho próprio ===== */
 #m-topbar{display:none}
 @media (max-width:768px){
-  /* oculta o cabeçalho desktop do tema no mobile */
   .vtex-sticky-layout-0-x-wrapper--sticky-header{display:none !important}
+  .f-filtercol{display:none !important}
+  .f-contentcol{width:100% !important;max-width:100% !important;flex:1 1 100% !important}
+  .vtex-flex-layout-0-x-flexCol--search-content,
+  .vtex-flex-layout-0-x-flexColChild--search-content,
+  .vtex-flex-layout-0-x-flexRow--search-products,
+  .vtex-flex-layout-0-x-flexRowContent--search-products,
+  .vtex-flex-layout-0-x-stretchChildrenWidth{width:100% !important;max-width:100% !important}
+
   #m-topbar{display:block;background:#fff;border-bottom:1px solid #ececec;position:sticky;top:0;z-index:1000;box-shadow:0 1px 4px rgba(0,0,0,.05)}
   #m-topbar .m-bar{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:8px;padding:10px 12px}
-  #m-topbar .m-ic-btn{width:40px;height:40px;display:grid;place-items:center;background:none;border:0;cursor:pointer;color:#333;padding:0}
+  #m-topbar .m-ic-btn{width:40px;height:40px;display:grid;place-items:center;background:none;border:0;cursor:pointer;color:#8a8a8a;padding:0;text-decoration:none}
+  #m-topbar .m-menu{color:#4a4a4a}
   #m-topbar .m-ic-btn svg{width:24px;height:24px}
   #m-topbar .m-logo{display:flex;justify-content:center;align-items:center;min-width:0}
   #m-topbar .m-logo img{max-height:38px;max-width:150px;width:auto !important;height:auto !important;object-fit:contain}
@@ -35,21 +43,19 @@ img[data-cfg="prodimg"]{height:auto !important;width:100% !important;max-height:
   #m-topbar .m-search button svg{width:22px;height:22px}
 }
 
-/* ===== Calculadora de frete + CEP ===== */
-.frete-box{border:1px solid #e6e6e6;border-radius:12px;padding:16px;margin:16px 0;background:#fff;font-family:inherit;max-width:520px}
-.frete-box h3{font-size:15px;margin:0 0 4px;color:#1f2937}
-.frete-box .frete-sub{font-size:12.5px;color:#6b7280;margin:0 0 12px}
-.frete-row{display:flex;gap:8px;flex-wrap:wrap}
-.frete-row input{flex:1;min-width:140px;border:1px solid #d8d8d8;border-radius:8px;padding:11px 12px;font-size:15px;outline:none}
-.frete-row input:focus{border-color:#2563eb;box-shadow:0 0 0 3px #e0e7ff}
-.frete-row button{background:#e11d48;color:#fff;border:0;border-radius:8px;padding:11px 18px;font-weight:600;font-size:14px;cursor:pointer}
-.frete-row button:disabled{opacity:.6;cursor:default}
-.frete-cep-link{display:inline-block;margin-top:8px;font-size:12px;color:#2563eb;text-decoration:none}
-.frete-addr{font-size:13px;color:#374151;margin-top:10px;line-height:1.4}
-.frete-msg{font-size:13px;margin-top:10px}
+/* ===== Calcular Frete (injetado no lugar nativo, no estilo do tema) ===== */
+.frete-wrap{display:flex;gap:10px;align-items:stretch;max-width:420px;margin-top:4px}
+.frete-wrap input{flex:1;min-width:0;border:1px solid #cfcfcf;border-radius:4px;padding:12px 14px;font-size:15px;outline:none}
+.frete-wrap input:focus{border-color:#2563eb}
+.frete-wrap .frete-go{width:48px;border:0;border-radius:4px;background:#2b2b2b;color:#fff;cursor:pointer;display:grid;place-items:center}
+.frete-wrap .frete-go:disabled{opacity:.6;cursor:default}
+.frete-wrap .frete-go svg{width:20px;height:20px}
+.frete-out{max-width:520px;margin-top:10px}
+.frete-addr{font-size:13px;color:#374151;line-height:1.4;margin-bottom:6px}
+.frete-msg{font-size:13px}
 .frete-msg.err{color:#b91c1c}
-.frete-opts{list-style:none;padding:0;margin:12px 0 0;border-top:1px solid #f0f0f0}
-.frete-opts li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid #f0f0f0}
+.frete-opts{list-style:none;padding:0;margin:8px 0 0}
+.frete-opts li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #eee}
 .frete-opts .nm{font-size:13.5px;color:#111;font-weight:600}
 .frete-opts .eta{font-size:12px;color:#6b7280}
 .frete-opts .val{font-size:14px;font-weight:700;color:#16a34a;white-space:nowrap}
