@@ -105,26 +105,35 @@
     }
   }
 
-  // galeria: clicar na miniatura troca a imagem principal (ver uma por vez)
+  // galeria: miniaturas clicáveis + setas ‹ › navegando a imagem principal (ver uma por vez)
   function wireGallery() {
     if (!isProductPage()) return;
     var main = document.querySelector(".vtex-store-components-3-x-productImageTag--main");
-    var thumbs = document.querySelectorAll(".vtex-store-components-3-x-thumbImg");
-    if (!main || !thumbs.length) return;
-    for (var i = 0; i < thumbs.length; i++) {
-      (function (t) {
-        var clk = t.closest("a,button,li,div") || t;
-        clk.style.cursor = "pointer";
-        clk.addEventListener("click", function (e) {
-          e.preventDefault(); e.stopPropagation();
-          var src = t.getAttribute("src") || t.getAttribute("data-src"); if (!src) return;
-          var big = src.replace(/(ids\/\d+)-\d+-\w+/, "$1-800-auto");
-          main.removeAttribute("srcset"); main.removeAttribute("sizes"); main.src = big;
-          var sel = document.querySelector(".thumb-active"); if (sel) sel.classList.remove("thumb-active");
-          clk.classList.add("thumb-active");
-        });
-      })(thumbs[i]);
+    var thumbs = [].slice.call(document.querySelectorAll(".vtex-store-components-3-x-thumbImg"));
+    if (!main || !thumbs.length || main.__gal) return;
+    main.__gal = 1;
+    var cur = 0;
+    function big(t) { var s = t.getAttribute("src") || t.getAttribute("data-src") || ""; return s.replace(/(ids\/\d+)-\d+-\w+/, "$1-800-auto"); }
+    function show(i) {
+      if (i < 0) i = thumbs.length - 1; if (i >= thumbs.length) i = 0; cur = i;
+      main.removeAttribute("srcset"); main.removeAttribute("sizes"); main.src = big(thumbs[i]);
+      var a = document.querySelector(".thumb-active"); if (a) a.classList.remove("thumb-active");
+      var clk = thumbs[i].closest("a,button,li,div") || thumbs[i]; clk.classList.add("thumb-active");
+      try { clk.scrollIntoView({ block: "nearest", inline: "nearest" }); } catch (e) {}
     }
+    thumbs.forEach(function (t, idx) {
+      var clk = t.closest("a,button,li,div") || t; clk.style.cursor = "pointer";
+      clk.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); show(idx); });
+    });
+    function bind(sel, delta) {
+      var cs = document.querySelectorAll(sel);
+      for (var i = 0; i < cs.length; i++) (function (c) {
+        c.style.cursor = "pointer"; c.style.pointerEvents = "auto";
+        c.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); show(cur + delta); });
+      })(cs[i]);
+    }
+    bind('[class*="caret-prev"]', -1);
+    bind('[class*="caret-next"]', 1);
   }
 
   // marca as colunas da listagem: filtros vs conteúdo (o CSS esconde filtros no mobile)
