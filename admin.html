@@ -131,6 +131,7 @@
     <nav class="nav" id="nav">
       <a data-tab="overview" class="on"><span class="ic">▣</span> Visão geral</a>
       <a data-tab="marca"><span class="ic">◈</span> Marca</a>
+      <a data-tab="whats"><span class="ic">✆</span> WhatsApp</a>
       <a data-tab="rodape"><span class="ic">☰</span> Rodapé</a>
       <a data-tab="simbck"><span class="ic">◇</span> Símbolos rodapé checkout</a>
       <a data-tab="produtos"><span class="ic">▦</span> Produtos</a>
@@ -181,12 +182,6 @@
           <input type="text" id="titleSuffix" placeholder="Ex.: Ar Condicionado e Climatização"/>
           <div class="field-hint">Título da aba: <span id="titlePrev" style="color:#334155"></span></div>
         </div>
-        <div class="card" style="margin-bottom:16px">
-          <h2>WhatsApp do vendedor</h2>
-          <p class="sub">Para onde o cliente vai ao clicar em “Ir para pagamento”. Use código do país e DDD.</p>
-          <label for="whatsapp">Número</label>
-          <input type="text" id="whatsapp" inputmode="tel" placeholder="55 28 99999-0000"/>
-        </div>
         <div class="card">
           <h2>Logo</h2>
           <p class="sub">Envie uma imagem ou cole o link. Vazio = placeholder.</p>
@@ -225,6 +220,17 @@
           </div>
           <label>Descrição do site</label>
           <input type="text" id="metaDescription" placeholder="Ex.: Ar-condicionado com os melhores preços e frete grátis"/>
+        </div>
+      </section>
+
+      <!-- WHATSAPP -->
+      <section class="pane" data-pane="whats">
+        <div class="card">
+          <h2>WhatsApp do vendedor</h2>
+          <p class="sub">Número para onde o cliente é levado ao clicar em “Ir para pagamento”, no fim do checkout. Use código do país e DDD (ex.: 55 28 99999-0000).</p>
+          <label for="whatsapp">Número</label>
+          <input type="text" id="whatsapp" inputmode="tel" placeholder="55 28 99999-0000"/>
+          <p class="sub" style="margin-top:10px">Depois de salvar, publique pelo menu “Publicar” para valer no site.</p>
         </div>
       </section>
 
@@ -377,7 +383,7 @@
   function start(){fillForm();loadProducts();setDirty(false);}
 
   // ---- nav ----
-  var titles={overview:"Visão geral",marca:"Marca",rodape:"Rodapé",simbck:"Símbolos rodapé checkout",produtos:"Produtos",dados:"Publicar"};
+  var titles={overview:"Visão geral",marca:"Marca",whats:"WhatsApp",rodape:"Rodapé",simbck:"Símbolos rodapé checkout",produtos:"Produtos",dados:"Publicar"};
   function go(tab){
     document.querySelectorAll("#nav a").forEach(function(a){a.classList.toggle("on",a.getAttribute("data-tab")===tab);});
     document.querySelectorAll("[data-pane]").forEach(function(s){s.classList.toggle("on",s.getAttribute("data-pane")===tab);});
