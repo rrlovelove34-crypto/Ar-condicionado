@@ -10,7 +10,7 @@
     footerInfo3: "Razão Social — CNPJ 00.000.000/0001-00",
     footerAddress: "Rua Exemplo, 123 - Centro",
     footerCep: "CEP 00000-000 — Cidade / UF",
-    favicon: "", metaDescription: "",
+    favicon: "", metaDescription: "", whatsapp: "55 28 99939-0145",
     sym1Text: "", sym1Img: "", sym1Link: "", sym2Text: "", sym2Img: "", sym2Link: "",
     sym1M: { h: 28, x: 0, y: 0 }, sym1D: { h: 28, x: 0, y: 0 }, sym2M: { h: 28, x: 0, y: 0 }, sym2D: { h: 28, x: 0, y: 0 },
     logoM: { w: 150, x: 0, y: 0 }, logoD: { w: 114, x: 0, y: 0 },

@@ -133,6 +133,7 @@
       <a data-tab="rodape"><span class="ic">☰</span> Rodapé</a>
       <a data-tab="simbck"><span class="ic">◇</span> Símbolos rodapé checkout</a>
       <a data-tab="produtos"><span class="ic">▦</span> Produtos</a>
+      <a href="vendedor.html" target="_blank" rel="noopener" data-ext><span class="ic">✆</span> Painel do vendedor ↗</a>
       <a data-tab="dados"><span class="ic">⇅</span> Publicar</a>
     </nav>
     <div class="foot">Alterações salvas neste navegador.<br>Publique via config.json.</div>
@@ -178,6 +179,12 @@
           <label>Complemento do título da aba (opcional)</label>
           <input type="text" id="titleSuffix" placeholder="Ex.: Ar Condicionado e Climatização"/>
           <div class="field-hint">Título da aba: <span id="titlePrev" style="color:#334155"></span></div>
+        </div>
+        <div class="card" style="margin-bottom:16px">
+          <h2>WhatsApp do vendedor</h2>
+          <p class="sub">Para onde o cliente vai ao clicar em “Ir para pagamento”. Use código do país e DDD.</p>
+          <label for="whatsapp">Número</label>
+          <input type="text" id="whatsapp" inputmode="tel" placeholder="55 28 99999-0000"/>
         </div>
         <div class="card">
           <h2>Logo</h2>
@@ -342,7 +349,7 @@
     footerSocial:"REDES SOCIAIS",footerInfo2:"Acompanhe nossas promoções e novidades",
     footerInfo3:"Razão Social — CNPJ 00.000.000/0001-00",
     footerAddress:"Rua Exemplo, 123 - Centro",footerCep:"CEP 00000-000 — Cidade / UF",
-    favicon:"",metaDescription:"",sym1Text:"",sym1Img:"",sym1Link:"",sym2Text:"",sym2Img:"",sym2Link:"",sym1M:{h:28,x:0,y:0},sym1D:{h:28,x:0,y:0},sym2M:{h:28,x:0,y:0},sym2D:{h:28,x:0,y:0},footM:{t:26,b:32,p:46,s:24},footD:{t:44,b:53,p:34,s:24},csym1Text:"",csym1Img:"",csym1Link:"",csym1M:{h:28,x:0,y:0},csym1D:{h:28,x:0,y:0},csym2Text:"",csym2Img:"",csym2Link:"",csym2M:{h:28,x:0,y:0},csym2D:{h:28,x:0,y:0},logoM:{w:150,x:0,y:0},logoD:{w:114,x:0,y:0},products:{}};
+    favicon:"",metaDescription:"",whatsapp:"55 28 99939-0145",sym1Text:"",sym1Img:"",sym1Link:"",sym2Text:"",sym2Img:"",sym2Link:"",sym1M:{h:28,x:0,y:0},sym1D:{h:28,x:0,y:0},sym2M:{h:28,x:0,y:0},sym2D:{h:28,x:0,y:0},footM:{t:26,b:32,p:46,s:24},footD:{t:44,b:53,p:34,s:24},csym1Text:"",csym1Img:"",csym1Link:"",csym1M:{h:28,x:0,y:0},csym1D:{h:28,x:0,y:0},csym2Text:"",csym2Img:"",csym2Link:"",csym2M:{h:28,x:0,y:0},csym2D:{h:28,x:0,y:0},logoM:{w:150,x:0,y:0},logoD:{w:114,x:0,y:0},products:{}};
   var cfg={}, products=[], dirty=false;
   var $=function(s){return document.querySelector(s);};
   // reduz a foto antes de guardar (o navegador só guarda cerca de 5 MB)
@@ -375,12 +382,12 @@
     $("#title").textContent=titles[tab]||"";$("#side").classList.remove("open");
     if(tab==="overview")stats();if(tab==="marca")syncLogo();if(tab==="rodape")syncSym();if(tab==="simbck")syncC();
   }
-  document.querySelectorAll("#nav a").forEach(function(a){a.onclick=function(e){e.preventDefault();go(a.getAttribute("data-tab"));};});
+  document.querySelectorAll("#nav a[data-tab]").forEach(function(a){a.onclick=function(e){e.preventDefault();go(a.getAttribute("data-tab"));};});
   document.querySelectorAll("[data-go]").forEach(function(b){b.onclick=function(){go(b.getAttribute("data-go"));};});
   $("#hamb").onclick=function(){$("#side").classList.toggle("open");};
 
   // ---- form ----
-  var ids=["brand","titleSuffix","logo","favicon","metaDescription","footerEmail","footerSocial","footerInfo2","footerInfo3","footerAddress","footerCep","sym1Text","sym1Img","sym1Link","sym2Text","sym2Img","sym2Link","csym1Text","csym1Img","csym1Link","csym2Text","csym2Img","csym2Link"];
+  var ids=["whatsapp","brand","titleSuffix","logo","favicon","metaDescription","footerEmail","footerSocial","footerInfo2","footerInfo3","footerAddress","footerCep","sym1Text","sym1Img","sym1Link","sym2Text","sym2Img","sym2Link","csym1Text","csym1Img","csym1Link","csym2Text","csym2Img","csym2Link"];
   function fillForm(){ids.forEach(function(k){var el=$("#"+k);if(el)el.value=/^data:/.test(cfg[k]||"")?"":cfg[k]||"";});sync();}
   function readForm(){ids.forEach(function(k){var el=$("#"+k);if(el&&!((k==="logo"||k==="favicon")&&!el.value&&/^data:/.test(cfg[k]||"")))cfg[k]=el.value;});}
   function sync(){

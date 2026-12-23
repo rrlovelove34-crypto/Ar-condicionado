@@ -106,8 +106,44 @@ window.renderCheckout = function (S) {
       if (f && (!a || a === document.body || a.id === "f-cep")) f.focus();
     }).catch(function () { if (my === cepN) cepSay("Não consegui buscar agora. Preencha o endereço abaixo."); });
   }
+  // ---------- registro do pedido e WhatsApp ----------
+  function waLink(num, c, t) {
+    var tel = digits(cfg.whatsapp); if (tel.length === 10 || tel.length === 11) tel = "55" + tel;
+    var l = ["Olá! Meu nome é " + D.nome.trim() + " " + D.sobrenome.trim() + ".", "Realizei o pedido" + (num ? " nº " + num : "") + " no site e gostaria de realizar o pagamento.", ""];
+    c.forEach(function (x) { l.push("Modelo: " + plain(P[x.id].name) + (x.v && plain(P[x.id].name).indexOf(x.v) < 0 ? " - " + x.v : ""), "Quantidade: " + x.q); });
+    l.push("Total: " + brl(t));
+    return "https://wa.me/" + tel + "?text=" + encodeURIComponent(l.join("\n"));
+  }
+  function uuid() { return crypto.randomUUID ? crypto.randomUUID() : "10000000-1000-4000-8000-100000000000".replace(/[018]/g, function (x) { return (+x ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> +x / 4).toString(16); }); }
+  function order(btn) {
+    var c = Cart.get().filter(function (x) { return P[x.id]; }), t = 0;
+    c.forEach(function (x) { t += P[x.id].price * x.q; });
+    var body = { nome: D.nome, sobrenome: D.sobrenome, email: D.email.trim(), cpf: D.cpf, telefone: D.fone, promocoes: !!D.promo, cep: D.cep, rua: D.rua, num: D.num, complemento: D.comp || "", bairro: D.bairro, cidade: D.cidade,
+      itens: c.map(function (x) { return { id: x.id, nome: plain(P[x.id].name), v: x.v, q: x.q, preco: P[x.id].price }; }) };
+    // a mesma tentativa usa a mesma chave: clicar de novo não duplica o pedido
+    var sig = JSON.stringify(body); if (D.sig !== sig) { D.sig = sig; D.chave = uuid(); keep(); } body.chave = D.chave;
+    btn.disabled = true; btn.textContent = "Registrando pedido…"; say("#pedm", "");
+    var A = window.LOJA_API, ctl = new AbortController(), tm = setTimeout(function () { ctl.abort(); }, 15000);
+    fetch(A.url + "/rest/v1/rpc/ar_novo_pedido", { method: "POST", signal: ctl.signal, headers: { apikey: A.key, "Content-Type": "application/json" }, body: JSON.stringify({ p: body }) })
+      .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+      .then(function (num) {
+        clearTimeout(tm);
+        var link = waLink(num, c, t);
+        done = { num: num, link: link }; try { sessionStorage.setItem("ckPedido", JSON.stringify(done)); sessionStorage.removeItem("ckDados"); } catch (e) {}
+        D = {}; Cart.set([]); draw(); window.scrollTo(0, 0);
+        location.href = link;
+      })
+      .catch(function () {
+        clearTimeout(tm);
+        btn.disabled = false; btn.textContent = "Tentar novamente";
+        var m = $("#pedm"); if (!m) return; m.hidden = false; m.classList.add("err");
+        m.innerHTML = 'Não conseguimos registrar o pedido agora. Tente novamente ou <a href="' + esc(waLink("", c, t).replace("Realizei%20o%20pedido", "Fiz%20um%20pedido")) + '">fale com a loja no WhatsApp</a>.';
+      });
+  }
+  var done = null; try { done = JSON.parse(sessionStorage.getItem("ckPedido") || "null"); } catch (e) {}
+
   function drawStep(c, st, n, t) {
-    var ent = st === "entrega", addr = ent && allOk(ENDER) && D.pronto;
+    var ent = st === "entrega";
     var pessoais = ent
       ? '<section class="ck-card ck-done"><h1>Dados pessoais</h1><a href="#dados">Alterar</a><p>' + esc(D.nome + " " + D.sobrenome) + '<br>' + esc(D.email) + '<br>' + esc(D.fone) + '</p></section>'
       : '<section class="ck-card ck-pes"><h1>Dados pessoais</h1><p class="ck-intro">Solicitamos apenas as informações essenciais para a realização da compra.</p><form id="fd" novalidate><div class="ck-fs">' +
@@ -115,17 +151,16 @@ window.renderCheckout = function (S) {
         field("cpf", "CPF:", 'inputmode="numeric" placeholder="999.999.999-99" autocomplete="off"') + field("fone", "Telefone:", 'type="tel" inputmode="tel" autocomplete="tel-national"') +
         '</div><label class="ck-chk"><input type="checkbox" id="promo"' + (D.promo ? " checked" : "") + '><span></span>Quero receber e-mails com promoções.</label><button class="ck-btn">Ir para entrega</button></form></section>';
     var entrega = !ent ? '<section class="ck-card ck-wait"><h2>Entrega</h2><p>Aguardando preenchimento dos dados pessoais</p></section>'
-      : addr ? '<section class="ck-card ck-done"><h2>Entrega</h2><button type="button" id="edita">Alterar</button><p>' + esc(D.rua + ", " + D.num + (D.comp ? " - " + D.comp : "")) + '<br>' + esc(D.bairro + ", " + D.cidade + " - " + D.cep) + '<br>Frete Grátis: em até 2 dias úteis</p></section>'
       : '<section class="ck-card ck-pes"><h2>Entrega</h2><p class="ck-intro">Informe o endereço onde você quer receber o pedido.</p><form id="fe" novalidate><div class="ck-fs">' +
         field("cep", "CEP:", 'inputmode="numeric" autocomplete="postal-code"') + field("cidade", "Cidade e estado:", 'autocomplete="off"') + field("rua", "Rua:", 'autocomplete="address-line1"') +
         field("num", "Número:", 'autocomplete="off"') + field("comp", "Complemento (opcional):", 'autocomplete="address-line2"') + field("bairro", "Bairro:", 'autocomplete="off"') +
-        '</div><div class="ck-opt-f ck-fix"><span><strong>Frete Grátis</strong>Em até 2 dias úteis</span><span>Grátis</span></div><button class="ck-btn">Ir para pagamento</button></form></section>';
-    var pagto = '<section class="ck-card ck-wait ck-pgt"><h2>Pagamento</h2> <p>' + (addr ? "O pagamento pelo site ainda não está disponível" : "Aguardando o preenchimento dos dados de endereço") + '</p></section>';
+        '</div><div class="ck-opt-f ck-fix"><span><strong>Frete Grátis</strong>Em até 2 dias úteis</span><span>Grátis</span></div><button class="ck-btn">Ir para pagamento</button><p class="ck-msg" id="pedm" role="status" hidden></p><p class="ck-msg ck-priv">Você será direcionado ao WhatsApp da loja para concluir o pagamento. Seus dados são usados apenas para atender este pedido.</p></form></section>';
+    var pagto = '<section class="ck-card ck-wait ck-pgt"><h2>Pagamento</h2> <p>' + "Aguardando o preenchimento dos dados de endereço" + '</p></section>';
     box.innerHTML = '<div class="ck-grid ck-g2"><div>' + pessoais + entrega + pagto + '</div><aside class="ck-card ck-res"><a class="ck-mod" href="#carrinho">Modificar carrinho</a><h2>Resumo do pedido</h2><div class="ck-ris">' +
       c.map(function (x) { var p = P[x.id]; return '<div class="ck-ri"><span class="ck-ph"><img src="' + esc(own(x.id).img || p.thumb) + '" alt=""></span><div><p class="ck-name">' + esc(plain(p.name)) + '</p><p class="ck-un">' + x.q + ' unidade(s)' + (x.v ? " - " + esc(x.v) : "") + '</p></div><b>' + brl(p.price * x.q) + '</b></div>'; }).join("") +
       '</div><div class="ck-sum"><p class="ck-row"><span>Subtotal</span><b>' + brl(t) + '</b></p><p class="ck-row"><span>Entrega</span><b>Grátis</b></p><p class="ck-row tot"><span>Total</span><b>' + brl(t) + '</b></p></div></aside></div>';
     (ent ? ENDER : DADOS).forEach(function (k) { if (D[k]) mark(k); });
-    if (ent && !addr) { if (ship) fillAddr(); else if (D.cep && !D.cidade) readCep(); }
+    if (ent) { if (ship) fillAddr(); else if (D.cep && !D.cidade) readCep(); }
   }
   function steps(st) {
     var n = { cart: 0, dados: 1, entrega: 2 }[st], e = document.querySelectorAll(".ck-steps>b,.ck-steps>span"), l = document.querySelectorAll(".ck-steps>i");
@@ -145,6 +180,11 @@ window.renderCheckout = function (S) {
 
   function draw() {
     var c = Cart.get().filter(function (x) { return P[x.id]; });
+    if (!c.length && done) {
+      steps("cart");
+      box.innerHTML = '<div class="ck-card ck-empty"><h1>Pedido nº ' + esc(done.num) + ' registrado</h1><p>Continue no WhatsApp para realizar o pagamento.</p><a class="ck-btn" href="' + esc(done.link) + '">Abrir o WhatsApp</a><a class="ck-btn alt" href="index.html">Continuar comprando</a></div>';
+      return;
+    }
     if (!c.length) {
       steps("cart");
       box.innerHTML = '<div class="ck-card ck-empty"><h1>Seu carrinho está vazio</h1><p>Escolha um produto e clique em Comprar.</p><a class="ck-btn" href="index.html">Ver produtos</a></div>';
@@ -181,7 +221,6 @@ window.renderCheckout = function (S) {
     var c = Cart.get().filter(function (x) { return P[x.id]; });
     if (b.dataset.q) { var i = +b.dataset.i, d = b.dataset.q; c[i].q = Math.max(1, Math.min(99, c[i].q + +d)); Cart.set(c); draw(); var f = $('[data-i="' + i + '"][data-q="' + d + '"]'); if (f && !f.disabled) f.focus({ preventScroll: true }); }
     else if (b.dataset.del) { c.splice(+b.dataset.del, 1); Cart.set(c); draw(); }
-    else if (b.id === "edita") { D.pronto = false; keep(); draw(); }
     else if (b.id === "opt") { var a = $("#addr"); a.hidden = !a.hidden; b.setAttribute("aria-expanded", String(!a.hidden)); }
     else if (b.id === "cepx") { ship = null; draw(); $("#cep").focus(); }
     else if (b.id === "fin") {
@@ -193,7 +232,7 @@ window.renderCheckout = function (S) {
     var k = e.target.dataset.k;
     if (k) {
       if (MASK[k]) e.target.value = MASK[k](e.target.value);
-      var was = digits(D[k]); D[k] = e.target.value; if (ENDER.indexOf(k) >= 0) D.pronto = false; keep();
+      var was = digits(D[k]); D[k] = e.target.value; keep();
       mark(k, !e.target.closest(".is-no"));
       if (k === "cep" && digits(D.cep) !== was) readCep();
     }
@@ -203,7 +242,7 @@ window.renderCheckout = function (S) {
   box.addEventListener("submit", function (e) {
     e.preventDefault();
     if (e.target.id === "fd" && submit(DADOS)) location.hash = "entrega";
-    if (e.target.id === "fe" && submit(ENDER)) { D.pronto = true; keep(); draw(); top(); }
+    if (e.target.id === "fe" && submit(ENDER)) { if (allOk(DADOS)) order(e.target.querySelector(".ck-btn")); else location.hash = "dados"; }
     if (e.target.id === "cepf") lookup($("#cep").value.replace(/\D/g, ""));
     if (e.target.id === "cupf") say("#cupm", coupon.trim() ? "Cupom inválido." : "Digite o código do cupom.", true);
   });
