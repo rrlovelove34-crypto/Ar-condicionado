@@ -73,9 +73,21 @@
     mountFrete();
     fixFooter();
     footerExtras(cfg);
+    hideFooterSections();
     addVoltageFilter();
     wireFilters();
     mobilePaginate();
+  }
+
+  // remove seções indesejadas do rodapé (ex.: DEPARTAMENTOS)
+  function hideFooterSections() {
+    var f = document.querySelector(".vtex-store-footer-2-x-footerLayout");
+    if (!f) return;
+    var els = f.querySelectorAll("*"), i;
+    for (i = 0; i < els.length; i++) {
+      var t = (els[i].textContent || "").replace(/\s+/g, "");
+      if (/^DEPARTAMENTOS/i.test(t) && /Cupons$/i.test(t) && t.length < 160) els[i].style.display = "none";
+    }
   }
 
   // campos restantes do rodapé: endereço, CEP e limpeza de "Fujioka"
