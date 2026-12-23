@@ -133,24 +133,23 @@ img[data-cfg="prodimg"]{height:auto !important;width:100% !important;object-fit:
 }
 
 /* ===== Cadeadinho de privacidade + consentimento de cookies ===== */
-#cookie-fab{position:fixed;right:18px;bottom:18px;z-index:9000;width:52px;height:52px;border-radius:50%;border:0;cursor:pointer;
-  background:#e4002b;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.22);display:flex;align-items:center;justify-content:center;
-  opacity:.5;transition:opacity .2s,filter .2s}
-#cookie-fab svg{width:24px;height:24px}
+#cookie-fab{position:fixed;right:18px;bottom:18px;z-index:9000;width:46px;height:46px;padding:0;border-radius:50%;border:0;cursor:pointer;
+  background:#ff0536;box-shadow:0 1px 7px rgba(0,0,0,.45);display:block;opacity:.5;transition:opacity .2s}
+#cookie-fab svg{width:46px;height:46px;display:block}
 #cookie-fab:hover,#cookie-fab:focus,#cookie-fab:active,#cookie-fab.fab-on{opacity:1}
 #cookie-modal{position:fixed;right:18px;bottom:80px;z-index:9001;width:330px;max-width:calc(100vw - 32px);background:#fff;border-radius:10px;
   box-shadow:0 10px 36px rgba(0,0,0,.28);padding:16px 16px 0;font-family:inherit;display:none;animation:ckpop .18s ease}
 #cookie-modal.on{display:block}
 @keyframes ckpop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 #cookie-modal .ck-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
-#cookie-modal .ck-head b{color:#e4002b;font-size:15px}
-#cookie-modal .ck-head span{color:#e4002b;font-size:12px;font-weight:600}
+#cookie-modal .ck-head b{color:#ff0536;font-size:15px}
+#cookie-modal .ck-head span{color:#ff0536;font-size:12px;font-weight:600}
 #cookie-modal .ck-txt{font-size:13.5px;color:#333;margin:0 0 10px}
 #cookie-modal .ck-box{font-size:12.5px;color:#555;font-style:italic;border:1px solid #d9d9d9;border-radius:6px;padding:10px;margin-bottom:12px;line-height:1.5}
 #cookie-modal .ck-links{font-size:12.5px;margin-bottom:12px}
-#cookie-modal .ck-links a{color:#e4002b;text-decoration:underline}
+#cookie-modal .ck-links a{color:#ff0536;text-decoration:underline}
 #cookie-modal .ck-btns{display:flex;margin:0 -16px;border-top:1px solid #eee}
 #cookie-modal .ck-btns button{flex:1;border:0;padding:14px 6px;font-size:13.5px;font-weight:700;cursor:pointer}
 #cookie-modal .ck-opt{background:#fff;color:#222}
-#cookie-modal .ck-rej{background:#e4002b;color:#fff}
-#cookie-modal .ck-acc{background:#e4002b;color:#fff;border-radius:0 0 10px 0}
+#cookie-modal .ck-rej{background:#ff0536;color:#fff}
+#cookie-modal .ck-acc{background:#ff0536;color:#fff;border-radius:0 0 10px 0}

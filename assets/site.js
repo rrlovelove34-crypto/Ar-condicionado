@@ -103,7 +103,7 @@
     if (document.getElementById("cookie-fab")) return;
     var fab = document.createElement("button");
     fab.id = "cookie-fab"; fab.type = "button"; fab.setAttribute("aria-label", "Privacidade e cookies");
-    fab.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-1.9"/></svg>';
+    fab.innerHTML = '<svg viewBox="0 0 46 46" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="12" y="21" width="21.6" height="15.6" rx="1.8"/><path d="M17.4 20.6V18a5.5 5.5 0 0 1 10.4-2.3"/><circle cx="22.8" cy="27.2" r="3.3" fill="#fff" stroke="none"/><rect x="20.9" y="28" width="3.8" height="5.4" rx=".7" fill="#fff" stroke="none"/></svg>';
     var modal = document.createElement("div");
     modal.id = "cookie-modal";
     modal.innerHTML =
