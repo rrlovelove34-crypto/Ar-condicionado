@@ -70,7 +70,62 @@
     addVoltage();
     mountFrete();
     fixFooter();
+    addVoltageFilter();
+    wireFilters();
     mobilePaginate();
+  }
+
+  // injeta 110V e 220V no grupo Voltagem (ambos mostram os mesmos produtos)
+  function addVoltageFilter() {
+    var titles = document.querySelectorAll('[class*="filterTitle"]'), i;
+    for (i = 0; i < titles.length; i++) {
+      if (!/Voltagem/i.test(titles[i].textContent)) continue;
+      var box = titles[i].closest(".vtex-search-result-3-x-filter") || titles[i].parentElement;
+      if (!box || box.querySelector(".volt-inject")) continue;
+      var d = document.createElement("div");
+      d.className = "volt-inject";
+      d.innerHTML = '<label class="volt-op"><input type="checkbox"> <span>110V</span></label>' +
+        '<label class="volt-op"><input type="checkbox"> <span>220V</span></label>';
+      box.appendChild(d);
+    }
+  }
+
+  // filtros funcionais: Categoria, BTUs, Marca (filtragem client-side da grade)
+  function wireFilters() {
+    var gallery = document.querySelector(".vtex-search-result-3-x-gallery");
+    if (!gallery || gallery.__filt) return; gallery.__filt = 1;
+    var items = [].slice.call(gallery.querySelectorAll(".vtex-search-result-3-x-galleryItem"));
+    var BRANDS = ["LG", "Gree", "Aiwa", "Elgin", "TCL", "Agratto", "Midea", "Springer", "Samsung", "Philco", "Consul", "Electrolux"];
+    items.forEach(function (it) {
+      var name = it.textContent || "", brand = "", b;
+      for (b = 0; b < BRANDS.length; b++) if (new RegExp("\\b" + BRANDS[b] + "\\b", "i").test(name)) { brand = BRANDS[b].toLowerCase(); break; }
+      var m = name.match(/(\d{1,2})\.(\d{3})\s*BTU/i);
+      it.setAttribute("data-brand", brand);
+      it.setAttribute("data-btu", m ? (m[1] + "." + m[2]) : "");
+    });
+    var cbs = [].slice.call(document.querySelectorAll('input[type=checkbox]'));
+    function valOf(cb) { var e = cb, k; for (k = 0; k < 4; k++) { var p = e.parentElement; if (p) { var t = p.textContent.trim(); if (t && t.length < 28) return t; } e = e.parentElement; } return ""; }
+    function typeOf(v) {
+      if (/^\d{1,2}\.\d{3}$/.test(v)) return "btu";
+      if (/^(LG|Gree|Aiwa|Elgin|TCL|Agratto|Midea|Springer|Samsung|Philco|Consul|Electrolux)$/i.test(v)) return "brand";
+      if (/condicionado|lava|clima|louça|filamento|cortina/i.test(v)) return "cat";
+      return "other";
+    }
+    function apply() {
+      var sel = { cat: [], btu: [], brand: [] };
+      cbs.forEach(function (cb) { if (cb.checked) { var v = valOf(cb), t = typeOf(v); if (sel[t]) sel[t].push(v.toLowerCase()); } });
+      items.forEach(function (it) {
+        var ok = true;
+        if (sel.btu.length) ok = ok && sel.btu.indexOf(it.getAttribute("data-btu")) >= 0;
+        if (sel.brand.length) ok = ok && sel.brand.indexOf(it.getAttribute("data-brand")) >= 0;
+        if (sel.cat.length) ok = ok && sel.cat.indexOf("ar condicionado") >= 0;
+        it.style.display = ok ? "" : "none";
+      });
+      var cnt = document.querySelector('[class*="totalProducts"]');
+      if (cnt) { var vis = 0; for (var j = 0; j < items.length; j++) if (items[j].style.display !== "none") vis++;
+        cnt.innerHTML = cnt.innerHTML.replace(/\d+/, vis); }
+    }
+    cbs.forEach(function (cb) { cb.addEventListener("change", apply); });
   }
 
   // rodapé mobile: empilha as colunas em uma só (o CSS cuida do resto)
