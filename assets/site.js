@@ -82,6 +82,18 @@
     }
   }
 
+  // "Bem vindo, Entre ou Cadastre-se" no cabeçalho do computador (ainda estático)
+  function addDesktopLogin() {
+    var cart = document.querySelector('.vtex-sticky-layout-0-x-wrapper--sticky-header [class*="minicartWrapperContainer"]');
+    if (!cart || document.querySelector(".d-login")) return;
+    var cell = cart.parentNode, slot = cell.previousElementSibling;
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "d-login";
+    b.innerHTML = SVG.user + "<span>Bem vindo, Entre<br>ou Cadastre-se</span>";
+    if (slot && !slot.textContent.trim() && !slot.querySelector("img,input,svg")) slot.appendChild(b);
+    else cell.parentNode.insertBefore(b, cell);
+  }
+
   // ---------- menu mobile (abre nos três traços) ----------
   // categorias com link vazio ainda são estáticas: basta preencher o endereço quando existirem
   var MENU = [["Televisores", ""], ["Soundbar", ""], ["Impressoras 3D", ""], ["Ar condicionado", "index.html"],
@@ -137,6 +149,7 @@
     applyMeta(cfg);
     buildHeader(cfg);
     applyLogo(cfg);
+    addDesktopLogin();
     var i, els;
     els = document.querySelectorAll('[data-cfg="logo"]');
     for (i = 0; i < els.length; i++) { els[i].setAttribute("alt", cfg.brand || ""); els[i].removeAttribute("data-src"); }

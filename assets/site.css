@@ -215,3 +215,8 @@ img.vtex-store-components-3-x-logoImage[data-cfg="logo"]{width:var(--ld-w,114px)
   .foot-symbol{transform:translate(var(--mx,0),var(--my,0))}
   .foot-symbol img{height:var(--mh,28px)}
 }
+
+/* login do cabecalho no computador */
+.d-login{display:flex;align-items:center;gap:12px;align-self:center;margin:auto 0;padding:0;border:0;background:none;cursor:pointer;font-family:Rubik,Arial,sans-serif;font-size:13px;line-height:12px;font-weight:300;color:#6b6b6b;text-align:left;white-space:nowrap;flex:none}
+.d-login svg{width:24px;height:24px;color:#c9c9c9;flex:none}
+@media (max-width:900px){.d-login span{display:none}}
