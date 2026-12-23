@@ -202,3 +202,7 @@ img.vtex-store-components-3-x-logoImage[data-cfg="logo"]{width:var(--ld-w,114px)
   #m-footer-custom .mf-promo{margin-bottom:12px}
 }
 @keyframes mdin{from{transform:translateX(-24px);opacity:0}to{transform:none;opacity:1}}
+
+/* redes sociais: icones brancos, com sombra leve para aparecerem no fundo claro */
+#m-footer-custom .mf-icons a{color:#fff}
+#m-footer-custom .mf-icons svg{width:24px;height:24px;filter:drop-shadow(0 0 1px rgba(0,0,0,.45))}
