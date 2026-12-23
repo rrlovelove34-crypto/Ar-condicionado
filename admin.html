@@ -206,9 +206,9 @@
           <label for="lgY">Posição vertical <output id="oY"></output></label><input type="range" id="lgY" min="-30" max="30"/>
           <button type="button" class="btn sec sm" id="lgReset" style="margin-top:14px">Voltar ao centro e tamanho padrão</button>
         </div>
-        <div class="card">
-          <h2>Ícone da aba (favicon) e descrição</h2>
-          <p class="sub">O ícone aparece na aba do navegador. A descrição é usada por buscadores e ao compartilhar.</p>
+        <div class="card" style="margin-bottom:16px">
+          <h2>Ícone da aba (favicon)</h2>
+          <p class="sub">É a imagenzinha que aparece na aba do navegador, ao lado do título.</p>
           <div class="row">
             <img class="prev" id="favPrev" alt="favicon"/>
             <div style="flex:1;min-width:220px">
@@ -218,7 +218,11 @@
               <input class="file" type="file" id="faviconFile" accept="image/*"/>
             </div>
           </div>
-          <label>Descrição do site</label>
+        </div>
+        <div class="card">
+          <h2>Descrição do site</h2>
+          <p class="sub">Texto usado por buscadores (Google) e ao compartilhar o link do site.</p>
+          <label for="metaDescription">Descrição</label>
           <input type="text" id="metaDescription" placeholder="Ex.: Ar-condicionado com os melhores preços e frete grátis"/>
         </div>
       </section>
