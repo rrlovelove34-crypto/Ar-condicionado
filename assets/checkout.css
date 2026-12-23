@@ -194,3 +194,4 @@
   .ck-inp input{font-size:14.300px}
 }
 @media (min-width:900px) and (max-width:1159px){.ck-grid.ck-g2{grid-template-columns:minmax(0,1fr) 350px;gap:0 24px}}
+.ck-f.is-busy{margin-bottom:2px}.is-busy .ck-er{color:#6b6b6b}.is-busy .ok{display:none}

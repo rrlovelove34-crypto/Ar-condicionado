@@ -66,7 +66,7 @@ window.renderCheckout = function (S) {
   var OKI = '<svg class="ok" viewBox="0 0 18 18" fill="none" stroke="#198754" stroke-width="1.6"><circle cx="9" cy="9" r="7.600"/><path d="M5.800 9.200l2.300 2.200 4.200-4.300"/></svg>',
     NOI = '<svg class="no" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="#e52a2b"/><path d="M5.200 5.200l5.600 5.600M10.800 5.200l-5.600 5.600" stroke="#fff" stroke-width="1.3"/></svg>';
   var DADOS = ["email", "nome", "sobrenome", "cpf", "fone"], ENDER = ["cep", "rua", "num", "bairro", "cidade"];
-  function err(k) { var v = String(D[k] || "").trim(); return !v ? "Campo obrigatório." : RULE[k][0](v) ? "" : RULE[k][1]; }
+  function err(k) { var v = String(D[k] || "").trim(); return !v ? "Campo obrigatório." : k === "cep" && cepBad && cepBad === digits(v) ? "CEP não encontrado." : RULE[k][0](v) ? "" : RULE[k][1]; }
   function allOk(l) { return l.every(function (k) { return !err(k); }); }
   function step() {
     var h = location.hash.slice(1);
@@ -74,7 +74,7 @@ window.renderCheckout = function (S) {
     return h === "entrega" && !allOk(DADOS) ? "dados" : h;
   }
   function field(k, label, attrs) {
-    return '<div class="ck-f ck-f-' + k + '"><label for="f-' + k + '">' + label + '</label><div class="ck-inp"><input id="f-' + k + '" data-k="' + k + '" value="' + esc(D[k]) + '" aria-describedby="e-' + k + '" ' + (attrs || "") + '>' + OKI + NOI + '</div><p class="ck-er" id="e-' + k + '" hidden></p></div>';
+    return '<div class="ck-f ck-f-' + k + '"><label for="f-' + k + '">' + label + '</label><div class="ck-inp"><input id="f-' + k + '" data-k="' + k + '" value="' + esc(D[k]) + '" aria-describedby="e-' + k + '" ' + (attrs || "") + '>' + OKI + NOI + '</div><p class="ck-er" role="status" id="e-' + k + '" hidden></p></div>';
   }
   function mark(k, quiet) { // quiet: só mostra o que já está certo
     var i = document.getElementById("f-" + k); if (!i || !RULE[k]) return;
@@ -82,10 +82,29 @@ window.renderCheckout = function (S) {
     f.classList.toggle("is-ok", !e); f.classList.toggle("is-no", bad); i.setAttribute("aria-invalid", String(bad));
     m.textContent = bad ? e : ""; m.hidden = !bad;
   }
+  // leitura do CEP na entrega: apaga o endereço anterior, busca o novo e preenche os campos
+  var cepBad = "", cepN = 0;
+  function put(o) { Object.keys(o).forEach(function (k) { D[k] = o[k]; var i = document.getElementById("f-" + k); if (i) { i.value = o[k]; mark(k, true); } }); keep(); }
+  function cepSay(t) { var m = document.getElementById("e-cep"); if (!m) return; m.textContent = t; m.hidden = !t; m.closest(".ck-f").classList.toggle("is-busy", !!t); }
   function fillAddr() {
-    if (!ship || step() !== "entrega" || (D.cep && D.cep !== ship.cep) || (D.cep === ship.cep && D.rua && D.cidade === ship.cidade)) return;
-    D.cep = ship.cep; D.rua = ship.rua || D.rua || ""; D.bairro = ship.bairro || D.bairro || ""; D.cidade = ship.cidade || ""; keep();
-    ["cep", "rua", "bairro", "cidade"].forEach(function (k) { var i = document.getElementById("f-" + k); if (i) { i.value = D[k]; mark(k, true); } });
+    if (!ship || step() !== "entrega" || D.cep === ship.cep && D.cidade) return;
+    put({ cep: ship.cep, rua: ship.rua || "", bairro: ship.bairro || "", cidade: ship.cidade, num: "", comp: "" });
+  }
+  function readCep() {
+    var raw = digits(D.cep), my = ++cepN; cepBad = "";
+    put({ rua: "", bairro: "", cidade: "", num: "", comp: "" });
+    if (raw.length !== 8) return cepSay("");
+    mark("cep", true); cepSay("Buscando endereço…");
+    fetch("https://viacep.com.br/ws/" + raw + "/json/").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
+      if (my !== cepN) return; // o cliente já digitou outro CEP
+      cepSay("");
+      if (d.erro) { cepBad = raw; ship = null; saved("cep", ""); return mark("cep"); }
+      saved("cep", raw);
+      ship = { cep: D.cep, rua: d.logradouro, bairro: d.bairro, cidade: [d.localidade, d.uf].filter(Boolean).join(" - ") };
+      put({ rua: ship.rua || "", bairro: ship.bairro || "", cidade: ship.cidade });
+      var f = document.getElementById(ship.rua ? "f-num" : "f-rua"), a = document.activeElement;
+      if (f && (!a || a === document.body || a.id === "f-cep")) f.focus();
+    }).catch(function () { if (my === cepN) cepSay("Não consegui buscar agora. Preencha o endereço abaixo."); });
   }
   function drawStep(c, st, n, t) {
     var ent = st === "entrega", addr = ent && allOk(ENDER) && D.pronto;
@@ -100,13 +119,13 @@ window.renderCheckout = function (S) {
       : '<section class="ck-card ck-pes"><h2>Entrega</h2><p class="ck-intro">Informe o endereço onde você quer receber o pedido.</p><form id="fe" novalidate><div class="ck-fs">' +
         field("cep", "CEP:", 'inputmode="numeric" autocomplete="postal-code"') + field("cidade", "Cidade e estado:", 'autocomplete="off"') + field("rua", "Rua:", 'autocomplete="address-line1"') +
         field("num", "Número:", 'autocomplete="off"') + field("comp", "Complemento (opcional):", 'autocomplete="address-line2"') + field("bairro", "Bairro:", 'autocomplete="off"') +
-        '</div><p class="ck-msg" id="cepm" role="status" hidden></p><div class="ck-opt-f ck-fix"><span><strong>Frete Grátis</strong>Em até 2 dias úteis</span><span>Grátis</span></div><button class="ck-btn">Ir para pagamento</button></form></section>';
+        '</div><div class="ck-opt-f ck-fix"><span><strong>Frete Grátis</strong>Em até 2 dias úteis</span><span>Grátis</span></div><button class="ck-btn">Ir para pagamento</button></form></section>';
     var pagto = '<section class="ck-card ck-wait ck-pgt"><h2>Pagamento</h2> <p>' + (addr ? "O pagamento pelo site ainda não está disponível" : "Aguardando o preenchimento dos dados de endereço") + '</p></section>';
     box.innerHTML = '<div class="ck-grid ck-g2"><div>' + pessoais + entrega + pagto + '</div><aside class="ck-card ck-res"><a class="ck-mod" href="#carrinho">Modificar carrinho</a><h2>Resumo do pedido</h2><div class="ck-ris">' +
       c.map(function (x) { var p = P[x.id]; return '<div class="ck-ri"><span class="ck-ph"><img src="' + esc(own(x.id).img || p.thumb) + '" alt=""></span><div><p class="ck-name">' + esc(plain(p.name)) + '</p><p class="ck-un">' + x.q + ' unidade(s)' + (x.v ? " - " + esc(x.v) : "") + '</p></div><b>' + brl(p.price * x.q) + '</b></div>'; }).join("") +
       '</div><div class="ck-sum"><p class="ck-row"><span>Subtotal</span><b>' + brl(t) + '</b></p><p class="ck-row"><span>Entrega</span><b>Grátis</b></p><p class="ck-row tot"><span>Total</span><b>' + brl(t) + '</b></p></div></aside></div>';
     (ent ? ENDER : DADOS).forEach(function (k) { if (D[k]) mark(k); });
-    if (ent && !addr) { if (ship && !D.rua) fillAddr(); else if (D.cep && !D.rua) lookup(digits(D.cep)); }
+    if (ent && !addr) { if (ship) fillAddr(); else if (D.cep && !D.cidade) readCep(); }
   }
   function steps(st) {
     var n = { cart: 0, dados: 1, entrega: 2 }[st], e = document.querySelectorAll(".ck-steps>b,.ck-steps>span"), l = document.querySelectorAll(".ck-steps>i");
@@ -154,7 +173,7 @@ window.renderCheckout = function (S) {
       if (d.erro) { saved("cep", ""); return say("#cepm", "CEP não encontrado.", true); }
       saved("cep", raw);
       ship = { cep: raw.slice(0, 5) + "-" + raw.slice(5), rua: d.logradouro, bairro: d.bairro, cidade: [d.localidade, d.uf].filter(Boolean).join(" - ") };
-      if (step() === "cart") draw(); else { say("#cepm", ""); fillAddr(); }
+      if (step() === "cart") draw(); else if (!D.cep) fillAddr();
     }).catch(function () { say("#cepm", "Não foi possível consultar agora. Tente novamente.", true); });
   }
   box.addEventListener("click", function (e) {
@@ -174,9 +193,9 @@ window.renderCheckout = function (S) {
     var k = e.target.dataset.k;
     if (k) {
       if (MASK[k]) e.target.value = MASK[k](e.target.value);
-      D[k] = e.target.value; if (ENDER.indexOf(k) >= 0) D.pronto = false; keep();
+      var was = digits(D[k]); D[k] = e.target.value; if (ENDER.indexOf(k) >= 0) D.pronto = false; keep();
       mark(k, !e.target.closest(".is-no"));
-      if (k === "cep" && digits(D.cep).length === 8 && (!ship || ship.cep !== D.cep)) lookup(digits(D.cep));
+      if (k === "cep" && digits(D.cep) !== was) readCep();
     }
     if (e.target.id === "cup") { coupon = e.target.value; say("#cupm", ""); }
     if (e.target.id === "cep") { var v = e.target.value.replace(/\D/g, "").slice(0, 8); e.target.value = v.length > 5 ? v.slice(0, 5) + "-" + v.slice(5) : v; if (v.length === 8) lookup(v); }
