@@ -130,3 +130,26 @@ img[data-cfg="prodimg"]{height:auto !important;width:100% !important;object-fit:
   #m-footer-custom .mf-powered b{font-size:15px;color:#e5345a}
   #m-footer-custom .mf-powered span:last-child b{color:#bdbdbd}
 }
+
+/* ===== Cadeadinho de privacidade + consentimento de cookies ===== */
+#cookie-fab{position:fixed;right:18px;bottom:18px;z-index:9000;width:52px;height:52px;border-radius:50%;border:0;cursor:pointer;
+  background:#e36a86;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center}
+#cookie-fab svg{width:24px;height:24px}
+#cookie-fab:hover{filter:brightness(1.05)}
+#cookie-modal{position:fixed;right:18px;bottom:80px;z-index:9001;width:330px;max-width:calc(100vw - 32px);background:#fff;border-radius:10px;
+  box-shadow:0 10px 36px rgba(0,0,0,.28);padding:16px 16px 0;font-family:inherit;display:none;animation:ckpop .18s ease}
+#cookie-modal.on{display:block}
+@keyframes ckpop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#cookie-modal .ck-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+#cookie-modal .ck-head b{color:#e4002b;font-size:15px}
+#cookie-modal .ck-head span{color:#e4002b;font-size:12px;font-weight:600}
+#cookie-modal .ck-txt{font-size:13.5px;color:#333;margin:0 0 10px}
+#cookie-modal .ck-box{font-size:12.5px;color:#555;font-style:italic;border:1px solid #e3e3e3;border-radius:6px;padding:10px;margin-bottom:10px;line-height:1.45;max-height:0;overflow:hidden;padding-top:0;padding-bottom:0;border-color:transparent;transition:.2s}
+#cookie-modal.ck-expanded .ck-box{max-height:220px;padding-top:10px;padding-bottom:10px;border-color:#e3e3e3}
+#cookie-modal .ck-links{font-size:12.5px;margin-bottom:12px}
+#cookie-modal .ck-links a{color:#e4002b;text-decoration:underline}
+#cookie-modal .ck-btns{display:flex;margin:0 -16px;border-top:1px solid #eee}
+#cookie-modal .ck-btns button{flex:1;border:0;padding:14px 6px;font-size:13.5px;font-weight:700;cursor:pointer}
+#cookie-modal .ck-opt{background:#fff;color:#222}
+#cookie-modal .ck-rej{background:#e4002b;color:#fff}
+#cookie-modal .ck-acc{background:#c40026;color:#fff;border-radius:0 0 10px 0}

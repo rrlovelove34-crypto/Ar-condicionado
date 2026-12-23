@@ -95,6 +95,32 @@
     addVoltageFilter();
     wireFilters();
     mobilePaginate();
+    buildCookieConsent();
+  }
+
+  // cadeadinho de privacidade + janela de consentimento de cookies
+  function buildCookieConsent() {
+    if (document.getElementById("cookie-fab")) return;
+    var fab = document.createElement("button");
+    fab.id = "cookie-fab"; fab.type = "button"; fab.setAttribute("aria-label", "Privacidade e cookies");
+    fab.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+    var modal = document.createElement("div");
+    modal.id = "cookie-modal";
+    modal.innerHTML =
+      '<div class="ck-head"><b>Controle sua privacidade</b><span>AdOpt</span></div>' +
+      '<p class="ck-txt">Nosso site usa cookies para melhorar a navegação.</p>' +
+      '<div class="ck-box">Usamos cookies para compartilhar dados de análise, publicidade, dados de usuários e personalização de anúncios.</div>' +
+      '<div class="ck-links"><a href="#">Política de Privacidade</a> – <a href="#">Política de Cookies</a></div>' +
+      '<div class="ck-btns"><button type="button" class="ck-opt">Minhas opções</button><button type="button" class="ck-rej">Rejeitar</button><button type="button" class="ck-acc">Aceitar</button></div>';
+    document.body.appendChild(fab);
+    document.body.appendChild(modal);
+    function close() { modal.classList.remove("on"); }
+    fab.addEventListener("click", function () { modal.classList.toggle("on"); });
+    modal.querySelector(".ck-acc").addEventListener("click", function () { try { localStorage.setItem("cookieConsent", "accepted"); } catch (e) {} close(); });
+    modal.querySelector(".ck-rej").addEventListener("click", function () { try { localStorage.setItem("cookieConsent", "rejected"); } catch (e) {} close(); });
+    modal.querySelector(".ck-opt").addEventListener("click", function () { modal.classList.toggle("ck-expanded"); });
+    var c = null; try { c = localStorage.getItem("cookieConsent"); } catch (e) {}
+    if (!c) setTimeout(function () { modal.classList.add("on"); }, 600);
   }
 
   // remove seções indesejadas do rodapé (ex.: DEPARTAMENTOS)
