@@ -11,6 +11,7 @@
     footerAddress: "Rua Exemplo, 123 - Centro",
     footerCep: "CEP 00000-000 — Cidade / UF",
     favicon: "", metaDescription: "",
+    logoM: { w: 150, x: 0, y: 0 }, logoD: { w: 114, x: 0, y: 0 },
     products: {}
   };
 
@@ -29,6 +30,34 @@
     cart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 2.8h2.4L7.2 15.2h13L22.6 6H4.8M6 10.6h15.4M10.2 6l.8 9.2M14 6v9.2M18.2 6l-.8 9.2"/><circle cx="8.6" cy="20" r="2"/><circle cx="18.6" cy="20" r="2"/></svg>',
     search: '<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="9" stroke-width="1.4"/><path d="M17.6 17.6l6.2 6.2" stroke-width="2.6"/></svg>'
   };
+
+  // logo: imagem, tamanho e posição (celular e computador), definidos no painel
+  var PREVIEW = /[?&]preview=1/.test(location.search) && window.parent !== window;
+  function applyLogo(cfg) {
+    var st = document.documentElement.style, i;
+    [["lm", cfg.logoM, 150], ["ld", cfg.logoD, 114]].forEach(function (d) {
+      var o = d[1] || {};
+      st.setProperty("--" + d[0] + "-w", (+o.w || d[2]) + "px");
+      st.setProperty("--" + d[0] + "-x", (+o.x || 0) + "px");
+      st.setProperty("--" + d[0] + "-y", (+o.y || 0) + "px");
+    });
+    var els = document.querySelectorAll('[data-cfg="logo"]'), src = cfg.logo || base + "placeholder-logo.svg";
+    for (i = 0; i < els.length; i++) if (els[i].getAttribute("src") !== src) els[i].src = src;
+  }
+  if (PREVIEW) window.addEventListener("message", function (e) {
+    if (e.origin === location.origin && e.source === window.parent && e.data && e.data.type === "logo-preview") applyLogo(e.data.cfg || {});
+  });
+  // selo opcional por produto, sobre a foto principal
+  function addSelos(cfg) {
+    var im = document.querySelectorAll('[data-cfg="prodimg"]:not([class*="thumbImg"])'), i, first = true;
+    for (i = 0; i < im.length; i++) {
+      var pr = cfg.products && cfg.products[im[i].getAttribute("data-prod")];
+      if (isProductPage() && !first) break; first = false;
+      if (!pr || !pr.selo) continue;
+      var b = document.createElement("span"); b.className = "selo-foto"; b.textContent = pr.selo;
+      im[i].parentNode.style.position = "relative"; im[i].parentNode.appendChild(b);
+    }
+  }
 
   // favicon (ícone da aba) e descrição (meta description)
   function applyMeta(cfg) {
@@ -70,9 +99,10 @@
     try { document.title = cfg.brand + (cfg.titleSuffix ? " - " + cfg.titleSuffix : ""); } catch (e) {}
     applyMeta(cfg);
     buildHeader(cfg);
+    applyLogo(cfg);
     var i, els;
     els = document.querySelectorAll('[data-cfg="logo"]');
-    for (i = 0; i < els.length; i++) { els[i].setAttribute("alt", cfg.brand || ""); els[i].removeAttribute("data-src"); els[i].src = cfg.logo ? cfg.logo : base + "placeholder-logo.svg"; }
+    for (i = 0; i < els.length; i++) { els[i].setAttribute("alt", cfg.brand || ""); els[i].removeAttribute("data-src"); }
     els = document.querySelectorAll('[data-cfg="brand"]'); for (i = 0; i < els.length; i++) els[i].textContent = cfg.brand || "";
     setField("footerSocial", cfg.footerSocial); setField("footerInfo2", cfg.footerInfo2); setField("footerInfo3", cfg.footerInfo3);
     var mail = document.querySelector('[data-cfg="footerEmail"]');
@@ -86,7 +116,8 @@
     tagColumns();
     wireGallery();
     addVoltage();
-    addDiscountFlag();
+    addDiscountFlag(cfg);
+    addSelos(cfg);
     wireDisclosures();
     mountFrete();
     fixFooter();
@@ -101,7 +132,7 @@
 
   // cadeadinho de privacidade + janela de consentimento de cookies
   function buildCookieConsent() {
-    if (document.getElementById("cookie-fab")) return;
+    if (PREVIEW || document.getElementById("cookie-fab")) return;
     var fab = document.createElement("button");
     fab.id = "cookie-fab"; fab.type = "button"; fab.setAttribute("aria-label", "Privacidade e cookies");
     fab.innerHTML = '<svg viewBox="0 0 46 46" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="12" y="21" width="21.6" height="15.6" rx="1.8"/><path d="M17.4 20.6V18a5.5 5.5 0 0 1 10.4-2.3"/><circle cx="22.8" cy="27.2" r="3.3" fill="#fff" stroke="none"/><rect x="20.9" y="28" width="3.8" height="5.4" rx=".7" fill="#fff" stroke="none"/></svg>';
@@ -331,13 +362,14 @@
   }
 
   // selo "X% OFF": desconto real do Pix (preço à vista x total parcelado); sem desconto, sem selo
-  function addDiscountFlag() {
+  function addDiscountFlag(cfg) {
     if (!isProductPage()) return;
     var code = document.querySelector('[class*="product-info"] .content .code, .content .code');
     var pid = (location.pathname.match(/(\d+)(?:\.html)?$/) || [])[1];
-    if (code && !code.textContent.trim() && pid) code.textContent = " " + pid + " ";
+    var own = cfg.products && cfg.products[pid];
+    if (code && pid) code.textContent = " " + ((own && own.code) || pid) + " ";
     var ship = document.querySelector('[class*="container--flag-free-shipping"]');
-    if (!ship || document.querySelector(".flag-off")) return;
+    if (!ship || document.querySelector('.flag-off,[class*="container--flag-"][class*="-off"]')) return; // o tema já traz o selo
     function money(sel) { var e = document.querySelector(sel); var m = e && e.textContent.match(/[\d.]+,\d{2}/); return m ? parseFloat(m[0].replace(/\./g, "").replace(",", ".")) : 0; }
     var pix = money('[class*="x-spotPriceValue"]'), total = money('[class*="x-installmentsTotalValue"]');
     var off = pix && total ? Math.round((1 - pix / total) * 100) : 0;
@@ -345,8 +377,7 @@
     var b = document.createElement("div");
     b.className = "flag-off";
     b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.6 2 3.2-.4 1.2 3 3 1.2-.4 3.2L23.500 12l-1.900 2.600.4 3.200-3 1.200-1.200 3-3.200-.4L12 23.500l-2.600-1.900-3.200.4-1.200-3-3-1.200.4-3.200L.5 12l1.900-2.600L2 6.200 5 5l1.200-3 3.200.4z"/><path d="M8.500 15.500l7-7"/><circle cx="8.800" cy="8.800" r=".9"/><circle cx="15.200" cy="15.200" r=".9"/></svg><span>' + off + '% OFF</span>';
-    ship.parentNode.classList.add("flag-row");
-    ship.parentNode.appendChild(b);
+    ship.parentNode.parentNode.insertBefore(b, ship.parentNode.nextSibling);
   }
 
   // acordeão: Descrição e Informações Técnicas começam recolhidas e abrem ao clicar
@@ -380,13 +411,25 @@
     if (!main || !thumbs.length || main.__gal) return;
     main.__gal = 1;
     var cur = 0;
+    var strip = thumbs[0].closest(".swiper-container"), track = thumbs[0].closest(".swiper-wrapper");
+    // move só a tira (as setas ficam paradas) e esconde a seta que não tem para onde ir
+    function place() {
+      if (!strip || !track) return;
+      strip.scrollLeft = 0;
+      var sl = thumbs[cur].closest(".swiper-slide") || thumbs[cur], max = Math.max(0, track.scrollWidth - strip.clientWidth);
+      var x = Math.min(max, Math.max(0, sl.offsetLeft + sl.offsetWidth / 2 - strip.clientWidth / 2));
+      track.style.transition = "transform .25s"; track.style.transform = "translate3d(" + -x + "px,0,0)";
+      var pv = strip.querySelector('[class*="caret-prev"]'), nx = strip.querySelector('[class*="caret-next"]');
+      if (pv) pv.classList.toggle("arrow-off", cur === 0);
+      if (nx) nx.classList.toggle("arrow-off", cur === thumbs.length - 1);
+    }
     function big(t) { var s = t.getAttribute("src") || t.getAttribute("data-src") || ""; return s.replace(/(ids\/\d+)-\d+-\w+/, "$1-800-auto"); }
     function show(i) {
-      if (i < 0) i = thumbs.length - 1; if (i >= thumbs.length) i = 0; cur = i;
+      if (i < 0 || i >= thumbs.length) return; cur = i;
       main.removeAttribute("srcset"); main.removeAttribute("sizes"); main.src = big(thumbs[i]);
       var a = document.querySelector(".thumb-active"); if (a) a.classList.remove("thumb-active");
       var clk = thumbs[i].closest("a,button,li,div") || thumbs[i]; clk.classList.add("thumb-active");
-      try { clk.scrollIntoView({ block: "nearest", inline: "nearest" }); } catch (e) {}
+      place();
     }
     thumbs.forEach(function (t, idx) {
       var clk = t.closest("a,button,li,div") || t; clk.style.cursor = "pointer";
@@ -401,6 +444,7 @@
     }
     bind('[class*="caret-prev"]', -1);
     bind('[class*="caret-next"]', 1);
+    place(); window.addEventListener("resize", place);
   }
 
   // marca as colunas da listagem: filtros vs conteúdo (o CSS esconde filtros no mobile)
@@ -483,9 +527,10 @@
   // ---------- boot ----------
   function run(fileCfg) {
     var cfg = merge(merge(DEFAULTS, fileCfg), localCfg());
-    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { apply(cfg); });
-    else apply(cfg);
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { apply(cfg); ready(); });
+    else { apply(cfg); ready(); }
   }
+  function ready() { if (PREVIEW) window.parent.postMessage({ type: "logo-preview-ready" }, location.origin); }
   fetch(base + "config.json", { cache: "no-cache" })
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (j) { run(j); })

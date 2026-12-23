@@ -109,6 +109,13 @@
     .cols-3{grid-template-columns:1fr}
     .pgrid{grid-template-columns:1fr}
   }
+  .seg{display:inline-flex;border:1px solid var(--ln);border-radius:10px;overflow:hidden;margin-bottom:12px}
+  .seg button{border:0;background:#fff;padding:9px 16px;font-weight:600;cursor:pointer}.seg button.on{background:var(--ac);color:#fff}
+  .pvbox{border:1px solid var(--ln);border-radius:12px;overflow:hidden;background:#f4f4f4;margin:0 auto;position:relative}
+  .pvbox iframe{border:0;display:block;transform-origin:0 0;pointer-events:none}
+  #logoCtl input[type=range]{width:100%;accent-color:var(--ac)}#logoCtl output{float:right;color:var(--mut)}
+  .pcard .two{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}.pcard .two label{margin:0;font-size:11px}
+  .pcard .dup{border-color:#dc2626 !important}
 </style>
 </head>
 <body>
@@ -160,7 +167,7 @@
       <section class="pane" data-pane="marca">
         <div class="card" style="margin-bottom:16px">
           <h2>Identidade da marca</h2>
-          <p class="sub">Substitui “Fujioka” no logo, no título da aba e no alt.</p>
+          <p class="sub">Usado no logo, no título da aba e em “vendido por”.</p>
           <label>Nome da marca</label>
           <input type="text" id="brand" placeholder="Ex.: ClimaFrio Ar-Condicionado"/>
           <label>Complemento do título da aba (opcional)</label>
@@ -180,6 +187,16 @@
               <input type="file" id="logoFile" accept="image/*" hidden/>
             </div>
           </div>
+        </div>
+        <div class="card" id="logoCtl">
+          <h2>Tamanho e posição do logo</h2>
+          <p class="sub">A prévia é o próprio site e muda na hora. Só vale no site depois de Salvar.</p>
+          <div class="seg"><button type="button" data-dev="M" class="on">Celular</button><button type="button" data-dev="D">Computador</button></div>
+          <div class="pvbox" id="pvbox"><iframe id="pv" title="Prévia do site" src="index.html?preview=1" scrolling="no" tabindex="-1"></iframe></div>
+          <label for="lgW">Tamanho <output id="oW"></output></label><input type="range" id="lgW" min="50" max="260"/>
+          <label for="lgX">Posição horizontal <output id="oX"></output></label><input type="range" id="lgX" min="-120" max="120"/>
+          <label for="lgY">Posição vertical <output id="oY"></output></label><input type="range" id="lgY" min="-30" max="30"/>
+          <button type="button" class="btn sec sm" id="lgReset" style="margin-top:14px">Voltar ao centro e tamanho padrão</button>
         </div>
         <div class="card">
           <h2>Ícone da aba (favicon) e descrição</h2>
@@ -259,9 +276,15 @@
     footerSocial:"REDES SOCIAIS",footerInfo2:"Acompanhe nossas promoções e novidades",
     footerInfo3:"Razão Social — CNPJ 00.000.000/0001-00",
     footerAddress:"Rua Exemplo, 123 - Centro",footerCep:"CEP 00000-000 — Cidade / UF",
-    favicon:"",metaDescription:"",products:{}};
+    favicon:"",metaDescription:"",logoM:{w:150,x:0,y:0},logoD:{w:114,x:0,y:0},products:{}};
   var cfg={}, products=[], dirty=false;
   var $=function(s){return document.querySelector(s);};
+  // reduz a foto antes de guardar (o navegador só guarda cerca de 5 MB)
+  function readImg(f,max,cb){var r=new FileReader();r.onload=function(){
+    if(/svg|icon/.test(f.type))return cb(r.result);
+    var im=new Image();im.onload=function(){var k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");
+      c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);cb(c.toDataURL("image/webp",.85));};
+    im.onerror=function(){toast("Não consegui ler essa imagem");};im.src=r.result;};r.readAsDataURL(f);}
   function clone(o){return JSON.parse(JSON.stringify(o));}
 
   // ---- toast ----
@@ -284,7 +307,7 @@
     document.querySelectorAll("#nav a").forEach(function(a){a.classList.toggle("on",a.getAttribute("data-tab")===tab);});
     document.querySelectorAll("[data-pane]").forEach(function(s){s.classList.toggle("on",s.getAttribute("data-pane")===tab);});
     $("#title").textContent=titles[tab]||"";$("#side").classList.remove("open");
-    if(tab==="overview")stats();
+    if(tab==="overview")stats();if(tab==="marca")syncLogo();
   }
   document.querySelectorAll("#nav a").forEach(function(a){a.onclick=function(e){e.preventDefault();go(a.getAttribute("data-tab"));};});
   document.querySelectorAll("[data-go]").forEach(function(b){b.onclick=function(){go(b.getAttribute("data-go"));};});
@@ -292,49 +315,73 @@
 
   // ---- form ----
   var ids=["brand","titleSuffix","logo","favicon","metaDescription","footerEmail","footerSocial","footerInfo2","footerInfo3","footerAddress","footerCep"];
-  function fillForm(){ids.forEach(function(k){var el=$("#"+k);if(el)el.value=cfg[k]||"";});sync();}
-  function readForm(){ids.forEach(function(k){var el=$("#"+k);if(el)cfg[k]=el.value;});}
+  function fillForm(){ids.forEach(function(k){var el=$("#"+k);if(el)el.value=/^data:/.test(cfg[k]||"")?"":cfg[k]||"";});sync();}
+  function readForm(){ids.forEach(function(k){var el=$("#"+k);if(el&&!((k==="logo"||k==="favicon")&&!el.value&&/^data:/.test(cfg[k]||"")))cfg[k]=el.value;});}
   function sync(){
     $("#miniBrand").textContent=cfg.brand||"SUA MARCA";
     $("#miniLogo").src=cfg.logo||LPH;
     $("#logoPrev").src=cfg.logo||LPH;
+    syncLogo();
     var fp=$("#favPrev"); if(fp) fp.src=cfg.favicon||LPH;
     $("#titlePrev").textContent=(cfg.brand||"SUA MARCA")+(cfg.titleSuffix?" - "+cfg.titleSuffix:"");
   }
   ["brand","titleSuffix"].forEach(function(k){var e=$("#"+k);e&&e.addEventListener("input",function(){cfg[k]=this.value;sync();});});
   $("#logo").addEventListener("input",function(){cfg.logo=this.value;sync();});
-  $("#logoFile").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();
-    r.onload=function(){cfg.logo=r.result;$("#logo").value="";sync();setDirty(true);toast("Logo carregado");};r.readAsDataURL(f);});
+  $("#logoFile").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;readImg(f,600,function(d){cfg.logo=d;$("#logo").value="";sync();setDirty(true);toast("Logo carregado");});});
   $("#favicon").addEventListener("input",function(){cfg.favicon=this.value;sync();});
-  $("#faviconFile").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();
-    r.onload=function(){cfg.favicon=r.result;$("#favicon").value="";sync();setDirty(true);toast("Ícone carregado");};r.readAsDataURL(f);});
+  $("#faviconFile").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;readImg(f,128,function(d){cfg.favicon=d;$("#favicon").value="";sync();setDirty(true);toast("Ícone carregado");});});
+
+  // ---- logo: tamanho e posição com prévia ao vivo ----
+  var dev="M",LW={M:375,D:1280},LH={M:260,D:300};
+  function lg(){var k="logo"+dev;if(!cfg[k])cfg[k]=clone(DEFAULTS[k]);return cfg[k];}
+  function post(){var f=$("#pv");if(f.contentWindow)f.contentWindow.postMessage({type:"logo-preview",cfg:{logo:cfg.logo?new URL(cfg.logo,location.href).href:"",logoM:cfg.logoM,logoD:cfg.logoD}},location.origin);}
+  function fit(){var b=$("#pvbox"),w=b.parentNode.clientWidth-40;if(w<50)return;var k=Math.min(1,w/LW[dev]),f=$("#pv");
+    f.style.width=LW[dev]+"px";f.style.height=LH[dev]+"px";f.style.transform="scale("+k+")";b.style.width=LW[dev]*k+"px";b.style.height=LH[dev]*k+"px";}
+  function syncLogo(){if(!cfg.products)return;var o=lg();["W","X","Y"].forEach(function(a){$("#lg"+a).value=o[a.toLowerCase()];$("#o"+a).textContent=o[a.toLowerCase()]+" px";});fit();post();}
+  ["W","X","Y"].forEach(function(a){$("#lg"+a).addEventListener("input",function(){lg()[a.toLowerCase()]=+this.value;$("#o"+a).textContent=this.value+" px";post();});});
+  document.querySelectorAll("#logoCtl [data-dev]").forEach(function(b){b.onclick=function(){dev=b.getAttribute("data-dev");
+    document.querySelectorAll("#logoCtl [data-dev]").forEach(function(x){x.classList.toggle("on",x===b);});syncLogo();};});
+  $("#lgReset").onclick=function(){cfg["logo"+dev]=clone(DEFAULTS["logo"+dev]);syncLogo();setDirty(true);};
+  window.addEventListener("message",function(e){if(e.origin===location.origin&&e.source===$("#pv").contentWindow&&e.data&&e.data.type==="logo-preview-ready")post();});
+  window.addEventListener("resize",fit);
 
   // ---- products ----
   function loadProducts(){fetch("assets/products.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():[];})
     .then(function(l){products=l||[];render("");stats();}).catch(function(){products=[];});}
   function ownCount(){var n=0;for(var k in cfg.products)if(cfg.products[k]&&cfg.products[k].img)n++;return n;}
   function render(q){
-    var box=$("#plist");box.innerHTML="";q=(q||"").toLowerCase();
-    products.filter(function(p){return !q||(p.name||"").toLowerCase().indexOf(q)>=0||p.id.indexOf(q)>=0;})
+    var box=$("#plist");box.innerHTML="";q=(q||"").toLowerCase().replace(/^#/,"").trim();
+    var hits=products.filter(function(p){return !q||(p.name||"").toLowerCase().indexOf(q)>=0||codeOf(p.id).toLowerCase().indexOf(q)>=0;});
+    if(!hits.length)box.innerHTML='<p class="sub">Nenhum produto com esse nome ou código.</p>';
+    hits
     .forEach(function(p){
       var ov=(cfg.products[p.id]&&cfg.products[p.id].img)||"";
       var div=document.createElement("div");div.className="pcard";
       div.innerHTML='<img class="ph" src="'+esc(ov||p.thumb||PH)+'" onerror="this.src=\''+PH+'\'" alt=""/>'+
         '<div class="meta"><div class="nm">'+escH(p.name)+'</div>'+
-        '<div class="id">#'+p.id+' <span class="badge '+(ov?"own":"cdn")+'">'+(ov?"sua imagem":"padrão")+'</span></div>'+
-        '<input type="text" placeholder="Colar link da imagem…" value="'+esc(ov&&ov.indexOf("data:")!==0?ov:"")+'"/>'+
+        '<div class="id">#<span class="cd">'+escH(codeOf(p.id))+'</span> <span class="badge '+(ov?"own":"cdn")+'">'+(ov?"sua imagem":"padrão")+'</span></div>'+
+        '<div class="two"><label>Código<input type="text" class="f-code" maxlength="30" value="'+esc(codeOf(p.id))+'"/></label>'+
+        '<label>Selo na foto<input type="text" class="f-selo" maxlength="18" placeholder="Ex.: OFERTA" value="'+esc((cfg.products[p.id]||{}).selo)+'"/></label></div>'+
+        '<input type="text" class="f-img" placeholder="Colar link da imagem…" value="'+esc(ov&&ov.indexOf("data:")!==0?ov:"")+'"/>'+
         '<div class="acts"><label class="btn sec sm" style="cursor:pointer">⬆︎ Enviar<input type="file" accept="image/*" hidden/></label>'+
         '<button class="btn ghost sm rm">Remover</button></div></div>';
-      var txt=div.querySelector('input[type=text]'),file=div.querySelector('input[type=file]'),img=div.querySelector('img.ph'),badge=div.querySelector('.badge'),rm=div.querySelector('.rm');
+      var txt=div.querySelector('.f-img'),file=div.querySelector('input[type=file]'),img=div.querySelector('img.ph'),badge=div.querySelector('.badge'),rm=div.querySelector('.rm');
       function mark(v){badge.className="badge "+(v?"own":"cdn");badge.textContent=v?"sua imagem":"padrão";}
       txt.addEventListener("input",function(){setP(p.id,this.value);img.src=this.value||p.thumb||PH;mark(this.value);setDirty(true);stats();});
-      file.addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();
-        r.onload=function(){setP(p.id,r.result);img.src=r.result;txt.value="";mark(true);setDirty(true);stats();toast("Imagem carregada");};r.readAsDataURL(f);});
+      file.addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;
+        readImg(f,900,function(d){setP(p.id,d);img.src=d;txt.value="";mark(true);setDirty(true);stats();toast("Imagem carregada");});});
+      var fc=div.querySelector(".f-code");
+      fc.addEventListener("input",function(){var v=this.value.trim();setF(p.id,"code",v===p.id?"":v);div.querySelector(".cd").textContent=codeOf(p.id);
+        var dup=products.some(function(o){return o.id!==p.id&&codeOf(o.id).toLowerCase()===codeOf(p.id).toLowerCase();});
+        fc.classList.toggle("dup",dup);fc.title=dup?"Outro produto já usa este código":"";});
+      div.querySelector(".f-selo").addEventListener("input",function(){setF(p.id,"selo",this.value.trim());});
       rm.addEventListener("click",function(){setP(p.id,"");txt.value="";img.src=p.thumb||PH;mark(false);setDirty(true);stats();});
       box.appendChild(div);
     });
   }
-  function setP(id,v){if(!v)delete cfg.products[id];else cfg.products[id]={img:v};}
+  function codeOf(id){return String((cfg.products[id]||{}).code||id);}
+  function setF(id,k,v){var o=cfg.products[id]||{};if(v)o[k]=v;else delete o[k];if(Object.keys(o).length)cfg.products[id]=o;else delete cfg.products[id];}
+  function setP(id,v){setF(id,"img",v);}
   $("#psearch").addEventListener("input",function(){render(this.value);});
   function stats(){var own=ownCount();$("#stProd")&&($("#stProd").textContent=products.length);
     $("#stOwn")&&($("#stOwn").textContent=own);
@@ -346,7 +393,7 @@
   // ---- dirty / save ----
   function setDirty(v){dirty=v;$("#dirty").classList.toggle("on",v);}
   document.addEventListener("input",function(e){if(e.target.closest(".content"))setDirty(true);});
-  $("#save").onclick=function(){readForm();localStorage.setItem(LS,JSON.stringify(cfg));setDirty(false);toast("Salvo neste navegador",true);};
+  $("#save").onclick=function(){readForm();try{localStorage.setItem(LS,JSON.stringify(cfg));}catch(e){toast("Não salvou: fotos demais para o navegador. Use links nas imagens.");return;}setDirty(false);toast("Salvo neste navegador",true);};
 
   // ---- export / import / reset ----
   $("#export").onclick=function(){readForm();var b=new Blob([JSON.stringify(cfg,null,2)],{type:"application/json"});

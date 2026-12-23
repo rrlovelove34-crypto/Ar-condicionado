@@ -37,7 +37,7 @@ img[data-cfg="prodimg"]{height:auto !important;width:100% !important;object-fit:
   #m-topbar .m-cart{color:#6b6b6b;position:relative}
   #m-topbar .m-acct svg,#m-topbar .m-cart svg{width:24px;height:24px}
   #m-topbar .m-logo{display:flex;justify-content:center;align-items:center;min-width:0}
-  #m-topbar .m-logo img{max-height:56px;max-width:150px;width:auto !important;height:auto !important;object-fit:contain}
+  #m-topbar .m-logo img{width:var(--lm-w,150px) !important;height:auto !important;max-width:none;max-height:84px;object-fit:contain;transform:translate(var(--lm-x,0),var(--lm-y,0))}
   #m-topbar .m-right{display:flex;align-items:center;justify-content:flex-end}
   #m-topbar .m-cart .m-badge{position:absolute;top:2px;right:0;background:#e52a2b;color:#fff;font-size:13px;line-height:20px;font-weight:700;min-width:20px;height:20px;border-radius:10px;text-align:center;box-sizing:border-box;padding:0 4px}
   #m-topbar .m-search{display:flex;align-items:center;height:48px;margin:0 10px 20px;background:#fff;border:1px solid #c9c9c9;border-radius:8px;box-sizing:border-box}
@@ -98,9 +98,9 @@ img[data-cfg="prodimg"]{height:auto !important;width:100% !important;object-fit:
 /* ===== Setas do carrossel de miniaturas: fixas à esquerda e à direita ===== */
 .swiper-thumbnails-caret-prev,.swiper-thumbnails-caret-next{
   position:absolute !important;top:0 !important;bottom:0 !important;height:auto !important;
-  width:32px !important;z-index:5;display:flex !important;align-items:center;justify-content:center;
-  background:rgba(255,255,255,.95);box-shadow:0 0 6px rgba(0,0,0,.14);cursor:pointer;color:#333
+  width:20px !important;z-index:5;display:flex;align-items:center;justify-content:center;background:#e5e5e5;cursor:pointer;color:#333
 }
+.arrow-off{display:none !important}
 .swiper-thumbnails-caret-prev{left:0 !important;right:auto !important}
 .swiper-thumbnails-caret-next{right:0 !important;left:auto !important}
 .swiper-thumbnails-caret-prev svg,.swiper-thumbnails-caret-next svg{width:16px;height:16px}
@@ -158,6 +158,17 @@ img[data-cfg="prodimg"]{height:auto !important;width:100% !important;object-fit:
 #cookie-modal .ck-acc{background:#ff0536;color:#fff;border-radius:0 0 10px 0}
 
 /* selo de desconto ao lado do Frete Gratis */
-.flag-row{display:flex !important;align-items:center;gap:32px;height:auto !important}
 .flag-off{display:inline-flex;align-items:center;gap:9px;height:32px;padding:0 12px;box-sizing:border-box;background:#e52a2b;color:#fff;border-radius:4px;font-size:12px;font-weight:700;white-space:nowrap}
 .flag-off svg{width:15px;height:15px;overflow:visible}
+
+/* logo no computador: tamanho e posicao definidos no painel */
+img.vtex-store-components-3-x-logoImage[data-cfg="logo"]{width:var(--ld-w,114px) !important;height:auto !important;max-width:none !important;max-height:90px;object-fit:contain;transform:translate(var(--ld-x,0),var(--ld-y,0))}
+.selo-foto{position:absolute;top:8px;right:8px;z-index:3;background:#e52a2b;color:#fff;font-size:12px;line-height:1.2;font-weight:700;padding:6px 10px;border-radius:4px;max-width:60%}
+.copy-code .code{font-family:inherit !important}
+/* pagina de produto no celular: medidas da referencia */
+@media (max-width:768px){
+  img.vtex-store-components-3-x-productImageTag--main[data-cfg="prodimg"]{height:220px !important;max-height:220px !important}
+  [class*="flexRowContent--product-infos"]{flex-wrap:nowrap !important;align-items:center !important}
+  [class*="flexRowContent--product-infos"]>div,[class*="flexRowContent--product-info-brand"]>div{width:auto !important;flex:0 1 auto !important;align-items:center}
+  .copy-code,.copy-code .content{white-space:nowrap}
+}
