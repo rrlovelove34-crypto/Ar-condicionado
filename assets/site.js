@@ -91,6 +91,7 @@
     fixFooter();
     footerExtras(cfg);
     hideFooterSections();
+    buildCustomFooter(cfg);
     addVoltageFilter();
     wireFilters();
     mobilePaginate();
@@ -189,6 +190,54 @@
         cnt.innerHTML = cnt.innerHTML.replace(/\d+/, vis); }
     }
     cbs.forEach(function (cb) { cb.addEventListener("change", apply); });
+  }
+
+  // ===== Rodapé mobile novo e limpo (ordem: central > redes > empresa > legal > links > pagamento > powered) =====
+  var FOOT_PAY = [
+    "payment-icon-1___b61ccfcde1df756f21a571b70fa1744b", "payment-icon-2___018c90e267ba7fd4c6bccff8eaed1b53",
+    "payment-icon-3___beee119e84482304ea0d962fcaf846d3", "payment-icon-4___ab330b96225026a21ecf73596c5c40ce",
+    "payment-icon-5___81d757b3e813ce082f32a6bf0d89cc94", "payment-icon-6___242791e582364f7376fe4fdaa1050cfb",
+    "payment-icon-7___434ea0a6f10dec1c4dc3e88d5e42d192", "payment-icon-8___220bb085640b2db42eb7d4073a6ff298",
+    "payment-icon-9___3c106af1af6e7773386275433947d2c8", "boleto-white___a22b6688940ec2b9df099a96418c7511"
+  ].map(function (n) { return "https://fujioka.vtexassets.com/assets/vtex/assets-builder/fujioka.store/0.6.7/footer/" + n + ".svg"; });
+  var FOOT_LINKS = ["Política de Entrega de Produtos", "Aviso de Privacidade", "Política de Pagamento", "Política de Trocas e Devoluções", "Fornecedores e Parceiros", "Política de Cookies", "FAQ - Perguntas Frequentes"];
+  var FOOT_LEGAL = "Venda exclusiva para pessoa física. Preços e condições de pagamento exclusivos para o site (podendo ou não refletir os valores da rede de lojas físicas), com validade somente para o dia de hoje ou enquanto durarem os estoques. O preço válido será o mostrado no carrinho de compras, no momento da finalização do pedido. Alguns produtos ou categorias podem ter condições comerciais exclusivas, com juros de 0,99% ao mês. *Frete grátis exclusivo para produtos selecionados. Imagens meramente ilustrativas.";
+  var FOOT_SOCIAL = {
+    fb: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 9h3l.4-3H14V4.3c0-.8.3-1.3 1.5-1.3H17V.2C16.6.1 15.5 0 14.3 0 11.9 0 10.3 1.5 10.3 4v2H7.5v3h2.8v9H14z"/></svg>',
+    ig: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c2.7 0 3 0 4.1.1 1 .1 1.6.2 2 .4.5.2.9.5 1.3.9.4.4.7.8.9 1.3.2.4.3 1 .4 2C20.9 7.7 21 8 21 12s0 4.3-.1 5.4c-.1 1-.2 1.6-.4 2-.2.5-.5.9-.9 1.3-.4.4-.8.7-1.3.9-.4.2-1 .3-2 .4C15.3 22 15 22 12 22s-3.3 0-4.4-.1c-1-.1-1.6-.2-2-.4a3.5 3.5 0 0 1-1.3-.9 3.5 3.5 0 0 1-.9-1.3c-.2-.4-.3-1-.4-2C3 15.3 3 15 3 12s0-3.3.1-4.4c.1-1 .2-1.6.4-2 .2-.5.5-.9.9-1.3.4-.4.8-.7 1.3-.9.4-.2 1-.3 2-.4C8.7 2 9 2 12 2zm0 5a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 8.2a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4zM17.8 5a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z"/></svg>',
+    yt: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M23 7.5a3 3 0 0 0-2.1-2.1C19 5 12 5 12 5s-7 0-8.9.4A3 3 0 0 0 1 7.5 31 31 0 0 0 .6 12 31 31 0 0 0 1 16.5a3 3 0 0 0 2.1 2.1C5 19 12 19 12 19s7 0 8.9-.4a3 3 0 0 0 2.1-2.1A31 31 0 0 0 23.4 12 31 31 0 0 0 23 7.5zM9.8 15.3V8.7l5.7 3.3z"/></svg>'
+  };
+  function buildCustomFooter(cfg) {
+    if (document.getElementById("m-footer-custom")) { updateCustomFooter(cfg); return; }
+    var el = document.createElement("footer");
+    el.id = "m-footer-custom";
+    el.innerHTML =
+      '<div class="mf-sec"><h4>CENTRAL DE ATENDIMENTO</h4>' +
+        '<a class="mf-email" href="#"></a>' +
+        '<div class="mf-ht">Horário de Atendimento:</div>' +
+        '<div class="mf-line">Segunda à Sexta 08:00 às 12:00 e 14:00 às 18:00;</div>' +
+        '<div class="mf-line"><b>Chat:</b> de segunda a sexta das 08h00 às 17h50;</div></div>' +
+      '<div class="mf-sec"><h4 class="mf-social-title"></h4>' +
+        '<div class="mf-promo"></div>' +
+        '<div class="mf-icons"><a href="#" aria-label="Facebook">' + FOOT_SOCIAL.fb + '</a><a href="#" aria-label="Instagram">' + FOOT_SOCIAL.ig + '</a><a href="#" aria-label="YouTube">' + FOOT_SOCIAL.yt + '</a></div></div>' +
+      '<div class="mf-sec mf-company"><div class="mf-cnpj"></div><div class="mf-addr"></div><div class="mf-cep"></div></div>' +
+      '<div class="mf-sec mf-legal">' + FOOT_LEGAL + '</div>' +
+      '<div class="mf-sec mf-links">' + FOOT_LINKS.map(function (l) { return '<a href="#">' + l + '</a>'; }).join("") + '</div>' +
+      '<div class="mf-gray"><h4>FORMAS DE PAGAMENTO</h4>' +
+        '<div class="mf-pay">' + FOOT_PAY.map(function (u) { return '<img src="' + u + '" alt="" loading="lazy"/>'; }).join("") + '</div>' +
+        '<div class="mf-powered"><span>POWERED BY<br><b>VTEX</b></span><span>CREATED BY<br><b>Commerce</b></span></div></div>';
+    document.body.appendChild(el);
+    updateCustomFooter(cfg);
+  }
+  function updateCustomFooter(cfg) {
+    var el = document.getElementById("m-footer-custom"); if (!el) return;
+    function set(sel, val) { var x = el.querySelector(sel); if (x) x.textContent = val || ""; }
+    var mail = el.querySelector(".mf-email"); if (mail) { mail.textContent = cfg.footerEmail || ""; if (cfg.footerEmail) mail.href = "mailto:" + cfg.footerEmail; }
+    set(".mf-social-title", cfg.footerSocial);
+    set(".mf-promo", cfg.footerInfo2);
+    set(".mf-cnpj", cfg.footerInfo3);
+    set(".mf-addr", cfg.footerAddress);
+    set(".mf-cep", cfg.footerCep);
   }
 
   // rodapé mobile: empilha as colunas em uma só (o CSS cuida do resto)

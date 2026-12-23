@@ -102,3 +102,30 @@ img[data-cfg="prodimg"]{height:auto !important;width:100% !important;object-fit:
 .swiper-thumbnails-caret-prev svg,.swiper-thumbnails-caret-next svg{width:16px;height:16px}
 /* oculta as setas da imagem principal (evita seta solta no meio) */
 .swiper-caret-prev,.swiper-caret-next{display:none !important}
+
+/* ===== Rodapé mobile novo e limpo ===== */
+#m-footer-custom{display:none}
+@media (max-width:768px){
+  .vtex-store-footer-2-x-footerLayout{display:none !important}
+  #m-footer-custom{display:block;background:#f4f4f4;color:#4b4b4b;text-align:center;font-size:14px;line-height:1.5}
+  #m-footer-custom .mf-sec{padding:18px 20px}
+  #m-footer-custom h4{font-size:14px;font-weight:700;color:#6b6b6b;letter-spacing:.04em;margin:0 0 12px}
+  #m-footer-custom .mf-email{display:block;font-weight:700;color:#2a2a2a;text-decoration:none;margin-bottom:12px;word-break:break-word}
+  #m-footer-custom .mf-ht{font-weight:700;color:#4b4b4b;margin:6px 0 4px}
+  #m-footer-custom .mf-line{color:#6b6b6b;font-size:13.5px;margin:2px 0}
+  #m-footer-custom .mf-promo{color:#6b6b6b;margin-bottom:14px}
+  #m-footer-custom .mf-icons{display:flex;justify-content:center;gap:16px}
+  #m-footer-custom .mf-icons a{color:#3a3a3a;display:inline-flex}
+  #m-footer-custom .mf-icons svg{width:22px;height:22px}
+  #m-footer-custom .mf-company .mf-cnpj{font-weight:700;color:#2a2a2a;background:#fff;display:inline-block;padding:2px 8px;margin-bottom:6px}
+  #m-footer-custom .mf-company>div{margin:3px 0;color:#6b6b6b;font-size:13.5px}
+  #m-footer-custom .mf-legal{font-size:12px;color:#7a7a7a;line-height:1.5}
+  #m-footer-custom .mf-links{display:flex;flex-direction:column;gap:14px;padding-bottom:26px}
+  #m-footer-custom .mf-links a{color:#4b4b4b;text-decoration:underline;text-underline-offset:3px;font-size:14px}
+  #m-footer-custom .mf-gray{background:#cccccc;padding:26px 20px 32px}
+  #m-footer-custom .mf-pay{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:300px;margin:0 auto}
+  #m-footer-custom .mf-pay img{width:46px;height:30px;object-fit:contain}
+  #m-footer-custom .mf-powered{display:flex;justify-content:center;gap:44px;margin-top:26px;color:#8f8f8f;font-size:11px;font-weight:700;letter-spacing:.05em;line-height:1.7}
+  #m-footer-custom .mf-powered b{font-size:15px;color:#e5345a}
+  #m-footer-custom .mf-powered span:last-child b{color:#bdbdbd}
+}
