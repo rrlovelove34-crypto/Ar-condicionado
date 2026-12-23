@@ -81,7 +81,7 @@ img[data-cfg="prodimg"]{height:auto !important;width:100% !important;object-fit:
 /* ===== Botão "Ver mais" (mobile) — linha inteira, centralizado abaixo dos produtos ===== */
 .ver-mais-wrap{display:none}
 @media (max-width:768px){
-  .ver-mais-wrap{display:flex;justify-content:center;width:100%;flex:0 0 100%;order:9999;margin:18px 0 24px}
+  .ver-mais-wrap{display:flex;justify-content:center;width:100%;flex:0 0 100%;grid-column:1 / -1 !important;order:9999;margin:18px 0 24px}
   .ver-mais{width:90%;max-width:360px;padding:15px 20px;background:#9e9e9e;color:#fff;border:0;border-radius:6px;font-size:16px;font-weight:700;cursor:pointer;letter-spacing:.3px}
   .ver-mais:active{background:#8a8a8a}
 }
