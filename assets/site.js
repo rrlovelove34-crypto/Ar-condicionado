@@ -10,6 +10,7 @@
     footerInfo3: "Razão Social — CNPJ 00.000.000/0001-00",
     footerAddress: "Rua Exemplo, 123 - Centro",
     footerCep: "CEP 00000-000 — Cidade / UF",
+    favicon: "", metaDescription: "",
     products: {}
   };
 
@@ -28,6 +29,20 @@
     cart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h2.3l1.9 11.1a1.5 1.5 0 0 0 1.5 1.25h8.9a1.5 1.5 0 0 0 1.48-1.2L20.6 7H6.2"/><circle cx="9" cy="20" r="1.35"/><circle cx="17" cy="20" r="1.35"/></svg>',
     search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>'
   };
+
+  // favicon (ícone da aba) e descrição (meta description)
+  function applyMeta(cfg) {
+    if (cfg.favicon) {
+      var links = document.querySelectorAll('link[rel~="icon"]'), i;
+      if (!links.length) { var l = document.createElement("link"); l.rel = "icon"; document.head.appendChild(l); links = [l]; }
+      for (i = 0; i < links.length; i++) { links[i].href = cfg.favicon; links[i].removeAttribute("type"); }
+    }
+    if (cfg.metaDescription) {
+      var m = document.querySelector('meta[name="description"]');
+      if (!m) { m = document.createElement("meta"); m.setAttribute("name", "description"); document.head.appendChild(m); }
+      m.setAttribute("content", cfg.metaDescription);
+    }
+  }
 
   // ---------- cabeçalho mobile ----------
   function buildHeader(cfg) {
@@ -53,6 +68,7 @@
   // ---------- aplicar configuração ----------
   function apply(cfg) {
     try { document.title = cfg.brand + (cfg.titleSuffix ? " - " + cfg.titleSuffix : ""); } catch (e) {}
+    applyMeta(cfg);
     buildHeader(cfg);
     var i, els;
     els = document.querySelectorAll('[data-cfg="logo"]');
@@ -88,24 +104,37 @@
       var t = (els[i].textContent || "").replace(/\s+/g, "");
       if (/^DEPARTAMENTOS/i.test(t) && /Cupons$/i.test(t) && t.length < 160) els[i].style.display = "none";
     }
+    // remove colunas vazias que sobraram (ex.: espaço do DEPARTAMENTOS oculto)
+    var cols = f.querySelectorAll('[class*="flexCol"]');
+    for (i = 0; i < cols.length; i++) {
+      if (cols[i].offsetHeight > 24 && (cols[i].textContent || "").replace(/\s+/g, "").length < 3 && !cols[i].querySelector("img")) cols[i].style.display = "none";
+    }
   }
 
-  // campos restantes do rodapé: endereço, CEP e limpeza de "Fujioka"
+  // campos restantes do rodapé: endereço, CEP (mesmo estilo da Razão Social) e limpeza de "Fujioka"
   function footerExtras(cfg) {
     var f = document.querySelector(".vtex-store-footer-2-x-footerLayout");
     if (!f) return;
+    var ref = document.querySelector('[data-cfg="footerInfo3"]');
+    var rcs = ref ? getComputedStyle(ref) : null;
+    function matchStyle(el) { if (!rcs) return; el.style.fontSize = rcs.fontSize; el.style.fontWeight = rcs.fontWeight; el.style.color = rcs.color; el.style.lineHeight = rcs.lineHeight; }
     var els = f.querySelectorAll("p,span,div,a"), i;
     for (i = 0; i < els.length; i++) {
       var el = els[i]; if (el.children.length > 1) continue;
       var t = (el.textContent || "").trim(); if (!t || t.length > 90) continue;
-      if (/Anhanguera/i.test(t)) el.textContent = cfg.footerAddress || t;
-      else if (/^Cep\s/i.test(t) && /Goi/i.test(t)) el.textContent = cfg.footerCep || t;
-      else if (/fujioka/i.test(t)) {
-        if (/REDES SOCIAIS/i.test(t)) el.textContent = cfg.footerSocial || "REDES SOCIAIS";
-        else if (/Acompanhe/i.test(t)) el.textContent = cfg.footerInfo2 || "";
-        else el.textContent = t.replace(/fujioka/ig, cfg.brand || "");
-      }
+      if (/Anhanguera/i.test(t)) { el.textContent = cfg.footerAddress || t; matchStyle(el); }
+      else if (/^Cep\s/i.test(t) && /Goi/i.test(t)) { el.textContent = cfg.footerCep || t; matchStyle(el); }
     }
+    // limpa "Fujioka" em qualquer nó de texto do rodapé
+    try {
+      var w = document.createTreeWalker(f, NodeFilter.SHOW_TEXT, null), tn;
+      while ((tn = w.nextNode())) {
+        if (!/fujioka/i.test(tn.nodeValue)) continue;
+        var pt = tn.parentElement ? tn.parentElement.textContent : "";
+        if (/REDES SOCIAIS/i.test(pt)) tn.nodeValue = tn.nodeValue.replace(/\s*fujioka/ig, "");
+        else tn.nodeValue = tn.nodeValue.replace(/fujioka/ig, cfg.brand || "");
+      }
+    } catch (e) {}
   }
 
   // injeta 110V e 220V no grupo Voltagem (ambos mostram os mesmos produtos)

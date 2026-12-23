@@ -181,6 +181,21 @@
             </div>
           </div>
         </div>
+        <div class="card">
+          <h2>Ícone da aba (favicon) e descrição</h2>
+          <p class="sub">O ícone aparece na aba do navegador. A descrição é usada por buscadores e ao compartilhar.</p>
+          <div class="row">
+            <img class="thumb" id="favPrev" alt="favicon"/>
+            <div style="flex:1;min-width:220px">
+              <label>Link do ícone (favicon)</label>
+              <input type="text" id="favicon" placeholder="https://… (.png ou .ico)"/>
+              <label>…ou enviar arquivo</label>
+              <input class="file" type="file" id="faviconFile" accept="image/*"/>
+            </div>
+          </div>
+          <label>Descrição do site</label>
+          <input type="text" id="metaDescription" placeholder="Ex.: Ar-condicionado com os melhores preços e frete grátis"/>
+        </div>
       </section>
 
       <!-- RODAPÉ -->
@@ -243,7 +258,8 @@
   var DEFAULTS={brand:"SUA MARCA",titleSuffix:"",logo:"",footerEmail:"contato@suamarca.com.br",
     footerSocial:"REDES SOCIAIS",footerInfo2:"Acompanhe nossas promoções e novidades",
     footerInfo3:"Razão Social — CNPJ 00.000.000/0001-00",
-    footerAddress:"Rua Exemplo, 123 - Centro",footerCep:"CEP 00000-000 — Cidade / UF",products:{}};
+    footerAddress:"Rua Exemplo, 123 - Centro",footerCep:"CEP 00000-000 — Cidade / UF",
+    favicon:"",metaDescription:"",products:{}};
   var cfg={}, products=[], dirty=false;
   var $=function(s){return document.querySelector(s);};
   function clone(o){return JSON.parse(JSON.stringify(o));}
@@ -275,19 +291,23 @@
   $("#hamb").onclick=function(){$("#side").classList.toggle("open");};
 
   // ---- form ----
-  var ids=["brand","titleSuffix","logo","footerEmail","footerSocial","footerInfo2","footerInfo3","footerAddress","footerCep"];
+  var ids=["brand","titleSuffix","logo","favicon","metaDescription","footerEmail","footerSocial","footerInfo2","footerInfo3","footerAddress","footerCep"];
   function fillForm(){ids.forEach(function(k){var el=$("#"+k);if(el)el.value=cfg[k]||"";});sync();}
   function readForm(){ids.forEach(function(k){var el=$("#"+k);if(el)cfg[k]=el.value;});}
   function sync(){
     $("#miniBrand").textContent=cfg.brand||"SUA MARCA";
     $("#miniLogo").src=cfg.logo||LPH;
     $("#logoPrev").src=cfg.logo||LPH;
+    var fp=$("#favPrev"); if(fp) fp.src=cfg.favicon||LPH;
     $("#titlePrev").textContent=(cfg.brand||"SUA MARCA")+(cfg.titleSuffix?" - "+cfg.titleSuffix:"");
   }
   ["brand","titleSuffix"].forEach(function(k){var e=$("#"+k);e&&e.addEventListener("input",function(){cfg[k]=this.value;sync();});});
   $("#logo").addEventListener("input",function(){cfg.logo=this.value;sync();});
   $("#logoFile").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();
     r.onload=function(){cfg.logo=r.result;$("#logo").value="";sync();setDirty(true);toast("Logo carregado");};r.readAsDataURL(f);});
+  $("#favicon").addEventListener("input",function(){cfg.favicon=this.value;sync();});
+  $("#faviconFile").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();
+    r.onload=function(){cfg.favicon=r.result;$("#favicon").value="";sync();setDirty(true);toast("Ícone carregado");};r.readAsDataURL(f);});
 
   // ---- products ----
   function loadProducts(){fetch("assets/products.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():[];})
