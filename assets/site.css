@@ -66,3 +66,6 @@ img[data-cfg="prodimg"]{height:auto !important;width:100% !important;object-fit:
 
 /* miniatura selecionada na galeria */
 .thumb-active{outline:2px solid #e11d48;outline-offset:1px;border-radius:4px}
+
+/* Voltagem: opção selecionada */
+.vtex-store-components-3-x-skuSelectorOptionsList .v-sel .vtex-store-components-3-x-skuSelectorInternalBox{border:2px solid #e11d48 !important}

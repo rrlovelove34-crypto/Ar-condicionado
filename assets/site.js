@@ -67,7 +67,30 @@
     }
     tagColumns();
     wireGallery();
+    addVoltage();
     mountFrete();
+  }
+
+  // adiciona a opção 110V ao lado da 220V (seleção visual ao clicar)
+  function addVoltage() {
+    if (!isProductPage()) return;
+    var list = document.querySelector(".vtex-store-components-3-x-skuSelectorOptionsList");
+    if (!list) return;
+    if (!/110\s*V/i.test(list.textContent)) {
+      var opt220 = null, kids = list.children, i;
+      for (i = 0; i < kids.length; i++) if (/220\s*V/i.test(kids[i].textContent)) opt220 = kids[i];
+      if (!opt220) return;
+      var opt110 = opt220.cloneNode(true);
+      (function walk(n) { if (n.nodeType === 3) n.nodeValue = n.nodeValue.replace(/220/g, "110"); else for (var j = 0; j < n.childNodes.length; j++) walk(n.childNodes[j]); })(opt110);
+      list.insertBefore(opt110, opt220);
+    }
+    if (list.__volt) return; list.__volt = 1;
+    var opts = list.children, k;
+    function sel(el) { for (var m = 0; m < opts.length; m++) opts[m].classList.remove("v-sel"); el.classList.add("v-sel"); }
+    for (k = 0; k < opts.length; k++) (function (o) {
+      o.addEventListener("click", function () { sel(o); });
+      if (/220\s*V/i.test(o.textContent)) o.classList.add("v-sel");
+    })(opts[k]);
   }
 
   // sistema inteligente de imagem: se o link falhar, mostra o placeholder
