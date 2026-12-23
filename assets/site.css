@@ -90,3 +90,13 @@ img[data-cfg="prodimg"]{height:auto !important;width:100% !important;object-fit:
 .volt-inject{padding:4px 0 2px}
 .volt-inject .volt-op{display:flex;align-items:center;gap:9px;padding:7px 2px;font-size:14px;color:#3f3f46;cursor:pointer}
 .volt-inject .volt-op input{width:16px;height:16px;accent-color:#111}
+
+/* ===== Setas do carrossel de miniaturas: fixas à esquerda e à direita ===== */
+.vtex-store-components-3-x-productImagesThumbCaret{
+  position:absolute !important;top:0 !important;bottom:0 !important;height:auto !important;
+  width:30px !important;z-index:5;display:flex !important;align-items:center;justify-content:center;
+  background:rgba(255,255,255,.92);box-shadow:0 0 6px rgba(0,0,0,.12);cursor:pointer;color:#333
+}
+.swiper-thumbnails-caret-prev{left:0 !important;right:auto !important}
+.swiper-thumbnails-caret-next{right:0 !important;left:auto !important}
+.vtex-store-components-3-x-productImagesThumbCaret svg{width:16px;height:16px}

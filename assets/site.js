@@ -8,6 +8,8 @@
     footerEmail: "contato@suamarca.com.br", footerSocial: "REDES SOCIAIS",
     footerInfo2: "Acompanhe nossas promoções e novidades",
     footerInfo3: "Razão Social — CNPJ 00.000.000/0001-00",
+    footerAddress: "Rua Exemplo, 123 - Centro",
+    footerCep: "CEP 00000-000 — Cidade / UF",
     products: {}
   };
 
@@ -70,9 +72,28 @@
     addVoltage();
     mountFrete();
     fixFooter();
+    footerExtras(cfg);
     addVoltageFilter();
     wireFilters();
     mobilePaginate();
+  }
+
+  // campos restantes do rodapé: endereço, CEP e limpeza de "Fujioka"
+  function footerExtras(cfg) {
+    var f = document.querySelector(".vtex-store-footer-2-x-footerLayout");
+    if (!f) return;
+    var els = f.querySelectorAll("p,span,div,a"), i;
+    for (i = 0; i < els.length; i++) {
+      var el = els[i]; if (el.children.length > 1) continue;
+      var t = (el.textContent || "").trim(); if (!t || t.length > 90) continue;
+      if (/Anhanguera/i.test(t)) el.textContent = cfg.footerAddress || t;
+      else if (/^Cep\s/i.test(t) && /Goi/i.test(t)) el.textContent = cfg.footerCep || t;
+      else if (/fujioka/i.test(t)) {
+        if (/REDES SOCIAIS/i.test(t)) el.textContent = cfg.footerSocial || "REDES SOCIAIS";
+        else if (/Acompanhe/i.test(t)) el.textContent = cfg.footerInfo2 || "";
+        else el.textContent = t.replace(/fujioka/ig, cfg.brand || "");
+      }
+    }
   }
 
   // injeta 110V e 220V no grupo Voltagem (ambos mostram os mesmos produtos)

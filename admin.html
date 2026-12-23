@@ -196,6 +196,10 @@
           <input type="text" id="footerInfo2" placeholder="Acompanhe nossas promoções e novidades"/>
           <label>Razão social / CNPJ</label>
           <input type="text" id="footerInfo3" placeholder="Razão Social — CNPJ 00.000.000/0001-00"/>
+          <label>Endereço</label>
+          <input type="text" id="footerAddress" placeholder="Rua Exemplo, 123 - Centro"/>
+          <label>CEP / Cidade</label>
+          <input type="text" id="footerCep" placeholder="CEP 00000-000 — Cidade / UF"/>
         </div>
       </section>
 
@@ -238,7 +242,8 @@
   var LS="siteConfig", PH="assets/placeholder-prod.svg", LPH="assets/placeholder-logo.svg";
   var DEFAULTS={brand:"SUA MARCA",titleSuffix:"",logo:"",footerEmail:"contato@suamarca.com.br",
     footerSocial:"REDES SOCIAIS",footerInfo2:"Acompanhe nossas promoções e novidades",
-    footerInfo3:"Razão Social — CNPJ 00.000.000/0001-00",products:{}};
+    footerInfo3:"Razão Social — CNPJ 00.000.000/0001-00",
+    footerAddress:"Rua Exemplo, 123 - Centro",footerCep:"CEP 00000-000 — Cidade / UF",products:{}};
   var cfg={}, products=[], dirty=false;
   var $=function(s){return document.querySelector(s);};
   function clone(o){return JSON.parse(JSON.stringify(o));}
@@ -270,7 +275,7 @@
   $("#hamb").onclick=function(){$("#side").classList.toggle("open");};
 
   // ---- form ----
-  var ids=["brand","titleSuffix","logo","footerEmail","footerSocial","footerInfo2","footerInfo3"];
+  var ids=["brand","titleSuffix","logo","footerEmail","footerSocial","footerInfo2","footerInfo3","footerAddress","footerCep"];
   function fillForm(){ids.forEach(function(k){var el=$("#"+k);if(el)el.value=cfg[k]||"";});sync();}
   function readForm(){ids.forEach(function(k){var el=$("#"+k);if(el)cfg[k]=el.value;});}
   function sync(){
