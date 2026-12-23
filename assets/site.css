@@ -233,3 +233,9 @@ img.vtex-store-components-3-x-logoImage[data-cfg="logo"]{width:var(--ld-w,114px)
   #m-footer-custom .mf-pay img{width:calc(var(--fmp,1)*46px);height:calc(var(--fmp,1)*30px)}
   #m-footer-custom .mf-icons svg{width:calc(var(--fms,1)*24px);height:calc(var(--fms,1)*24px)}
 }
+
+/* numero do carrinho no computador e aviso de produto adicionado */
+.d-badge{position:absolute;top:-4px;right:-4px;background:#e52a2b;color:#fff;font:700 12px/20px Rubik,Arial,sans-serif;min-width:20px;height:20px;border-radius:10px;text-align:center;box-sizing:border-box;padding:0 4px;pointer-events:none}
+.cart-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,90px);opacity:0;transition:.25s;z-index:8999;background:#3e3e3e;color:#fff;font:400 14px/20px Rubik,Arial,sans-serif;padding:14px 18px;border-radius:4px;text-decoration:none;white-space:nowrap;pointer-events:none}
+.cart-toast b{font-weight:500;text-decoration:underline;margin-left:10px}
+.cart-toast.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}

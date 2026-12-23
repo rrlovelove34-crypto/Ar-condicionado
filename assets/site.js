@@ -141,7 +141,7 @@
         '<a class="m-logo" href="' + root + 'index.html"><img data-cfg="logo" alt=""/></a>' +
         '<div class="m-right">' +
           '<a class="m-ic-btn m-acct" href="#" aria-label="Minha conta">' + SVG.user + '</a>' +
-          '<a class="m-ic-btn m-cart" href="#" aria-label="Carrinho">' + SVG.cart + '<span class="m-badge" hidden></span></a>' +
+          '<a class="m-ic-btn m-cart" href="' + root + 'checkout.html" aria-label="Carrinho">' + SVG.cart + '<span class="m-badge" hidden></span></a>' +
         '</div>' +
       '</div>' +
       '<form class="m-search" onsubmit="return false">' +
@@ -156,6 +156,11 @@
   function apply(cfg) {
     try { document.title = cfg.brand + (cfg.titleSuffix ? " - " + cfg.titleSuffix : ""); } catch (e) {}
     applyMeta(cfg);
+    if (window.renderCheckout) { // checkout.html: página própria, sem o cabeçalho e o rodapé da loja
+      applyLogo(cfg); fillSymbols(cfg); buildCookieConsent();
+      window.renderCheckout({ cfg: cfg, cart: Cart, base: base, svg: SVG, pay: FOOT_PAY });
+      return;
+    }
     buildHeader(cfg);
     applyLogo(cfg);
     addDesktopLogin();
@@ -179,6 +184,7 @@
     addSelos(cfg);
     wireDisclosures();
     mountFrete();
+    wireCart();
     fixFooter();
     footerExtras(cfg);
     hideFooterSections();
@@ -352,6 +358,45 @@
   function setCartCount(n) {
     n = Math.max(0, parseInt(n, 10) || 0);
     [].forEach.call(document.querySelectorAll(".m-badge"), function (b) { b.textContent = n || ""; b.hidden = !n; });
+  }
+  // carrinho guardado no navegador do cliente: [{id, v: voltagem, q: quantidade}]
+  var Cart = {
+    get: function () { try { var c = JSON.parse(localStorage.getItem("cart") || "[]"); return Array.isArray(c) ? c.filter(function (x) { return x && x.id && x.q > 0; }) : []; } catch (e) { return []; } },
+    set: function (c) { try { localStorage.setItem("cart", JSON.stringify(c)); } catch (e) {} setCartCount(Cart.count()); },
+    count: function () { return Cart.get().reduce(function (n, x) { return n + x.q; }, 0); },
+    // more = true soma mais um; senão só garante que o produto está no carrinho
+    add: function (id, v, more) {
+      var c = Cart.get(), f = c.filter(function (x) { return x.id === id && x.v === v; })[0];
+      if (!f) c.push({ id: id, v: v, q: 1 }); else if (more) f.q = Math.min(99, f.q + 1);
+      Cart.set(c);
+    }
+  };
+  function wireCart() {
+    var ic = document.querySelector('.vtex-sticky-layout-0-x-wrapper--sticky-header [class*="minicartWrapperContainer"]');
+    if (ic && !ic.querySelector(".m-badge")) {
+      var bd = document.createElement("span"); bd.className = "m-badge d-badge"; bd.hidden = true; ic.appendChild(bd);
+      ic.style.cursor = "pointer";
+      ic.addEventListener("click", function () { location.href = root + "checkout.html"; });
+    }
+    setCartCount(Cart.count());
+    window.addEventListener("pageshow", function () { setCartCount(Cart.count()); });
+    if (!isProductPage()) return;
+    var pid = (location.pathname.match(/(\d+)(?:\.html)?$/) || [])[1];
+    if (!pid) return;
+    function bind(kind, fn) {
+      [].forEach.call(document.querySelectorAll('[class*="buttonText--' + kind + '"]'), function (t) {
+        var b = t.closest("button"); if (b) b.addEventListener("click", function (e) { e.preventDefault(); fn(); });
+      });
+    }
+    function volt() { var o = document.querySelector(".v-sel"), m = o && o.textContent.match(/\d{3}\s*V/i); return m ? m[0].replace(/\s/g, "").toUpperCase() : ""; }
+    bind("product-buy", function () { Cart.add(pid, volt()); location.href = root + "checkout.html"; });
+    bind("product-add-to-cart", function () {
+      Cart.add(pid, volt(), true);
+      var t = document.querySelector(".cart-toast");
+      if (!t) { t = document.createElement("a"); t.className = "cart-toast"; t.href = root + "checkout.html"; t.setAttribute("role", "status"); document.body.appendChild(t); }
+      t.innerHTML = "Produto adicionado <b>Ver carrinho</b>"; t.classList.add("on");
+      clearTimeout(t.__h); t.__h = setTimeout(function () { t.classList.remove("on"); }, 3500);
+    });
   }
   window.setCartCount = setCartCount;
   // altura da parte cinza (t = espaço em cima, b = embaixo) e tamanho dos ícones (p = pagamento, s = redes), por aparelho
@@ -615,6 +660,7 @@
         .then(function (r) { return r.json(); })
         .then(function (d) {
           btn.disabled = false;
+          if (!d.erro) try { localStorage.setItem("cep", raw); } catch (e) {}
           if (d.erro) { msg.className = "frete-msg err"; show(msg, "CEP não encontrado."); hide(); return; }
           msg.hidden = true;
           show(addr, "<b>Entregar em:</b> " + [d.logradouro, d.bairro].filter(Boolean).join(", ") +
