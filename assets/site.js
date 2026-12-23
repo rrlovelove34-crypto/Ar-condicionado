@@ -143,14 +143,17 @@
     if (items.length <= 10) return;
     gallery.__pag = 1;
     var shown = 10, step = 5;
+    var wrap = document.createElement("div");
+    wrap.className = "ver-mais-wrap";
     var btn = document.createElement("button");
     btn.className = "ver-mais"; btn.type = "button"; btn.textContent = "Ver mais";
+    wrap.appendChild(btn);
     function render() {
       for (var i = 0; i < items.length; i++) items[i].style.display = i < shown ? "" : "none";
-      btn.style.display = shown < items.length ? "block" : "none";
+      wrap.style.display = shown < items.length ? "" : "none";
     }
     btn.addEventListener("click", function () { shown = Math.min(items.length, shown + step); render(); });
-    if (gallery.parentNode) gallery.parentNode.insertBefore(btn, gallery.nextSibling);
+    gallery.appendChild(wrap); // dentro da grade, como linha inteira abaixo dos produtos
     render();
   }
 
