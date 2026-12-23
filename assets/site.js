@@ -12,6 +12,7 @@
     footerCep: "CEP 00000-000 — Cidade / UF",
     favicon: "", metaDescription: "",
     sym1Text: "", sym1Img: "", sym1Link: "", sym2Text: "", sym2Img: "", sym2Link: "",
+    sym1M: { h: 28, x: 0, y: 0 }, sym1D: { h: 28, x: 0, y: 0 }, sym2M: { h: 28, x: 0, y: 0 }, sym2D: { h: 28, x: 0, y: 0 },
     logoM: { w: 150, x: 0, y: 0 }, logoD: { w: 114, x: 0, y: 0 },
     products: {}
   };
@@ -47,7 +48,14 @@
   }
   if (PREVIEW) window.addEventListener("message", function (e) {
     if (e.origin === location.origin && e.source === window.parent && e.data && e.data.type === "logo-preview") applyLogo(e.data.cfg || {});
+    if (e.origin === location.origin && e.source === window.parent && e.data && e.data.type === "foot-preview") { fillSymbols(e.data.cfg || {}); toFooter(); }
   });
+  // na prévia do rodapé, mantém o fim da página à vista
+  function toFooter() { window.scrollTo(0, document.documentElement.scrollHeight); }
+  if (PREVIEW && /[?&]foot=1/.test(location.search)) {
+    window.addEventListener("load", toFooter);
+    if (window.ResizeObserver) document.addEventListener("DOMContentLoaded", function () { new ResizeObserver(toFooter).observe(document.body); });
+  }
   // selo opcional por produto, sobre a foto principal
   function addSelos(cfg) {
     var im = document.querySelectorAll('[data-cfg="prodimg"]:not([class*="thumbImg"])'), i, first = true;
@@ -328,6 +336,12 @@
         if (!text && !src) continue;
         var el = document.createElement(/^https:\/\//i.test(link) ? "a" : "div");
         el.className = "foot-symbol";
+        ["M", "D"].forEach(function (d) {
+          var o = cfg["sym" + n + d] || {}, k = d.toLowerCase();
+          el.style.setProperty("--" + k + "h", (+o.h || 28) + "px");
+          el.style.setProperty("--" + k + "x", (+o.x || 0) + "px");
+          el.style.setProperty("--" + k + "y", (+o.y || 0) + "px");
+        });
         if (el.tagName === "A") { el.href = link; el.target = "_blank"; el.rel = "noopener"; }
         if (text) { var t = document.createElement("span"); t.textContent = text; el.appendChild(t); }
         if (src) { var im = document.createElement("img"); im.src = src; im.alt = text || "Símbolo"; im.onerror = function () { this.remove(); }; el.appendChild(im); }

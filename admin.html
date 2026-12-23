@@ -111,7 +111,7 @@
   }
   .card .row{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.card+.card{margin-top:16px}
   .syms{display:grid;grid-template-columns:1fr 1fr;gap:20px}.syms h3{font-size:13.5px;margin:0 0 8px}@media(max-width:600px){.syms{grid-template-columns:1fr}}
-  .symprev{background:#ccc;border-radius:10px;min-height:76px;padding:12px;display:flex;flex-direction:column;gap:8px;justify-content:center;font-size:12px;color:#444}.symprev span{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}.symprev img{height:28px;max-width:120px;object-fit:contain;align-self:flex-start}
+  .symmsg{margin:4px 0 0;font-size:12px;color:#b91c1c}.symmsg:empty{display:none}.syms input[type=range]{width:100%;accent-color:var(--ac)}.syms output{float:right;color:var(--mut)}
   .seg{display:inline-flex;border:1px solid var(--ln);border-radius:10px;overflow:hidden;margin-bottom:12px}
   .seg button{border:0;background:#fff;padding:9px 16px;font-weight:600;cursor:pointer}.seg button.on{background:var(--ac);color:#fff}
   .pvbox{border:1px solid var(--ln);border-radius:12px;overflow:hidden;background:#f4f4f4;margin:0 auto;position:relative}
@@ -239,17 +239,25 @@
         <div class="card">
           <h2>Símbolos do rodapé</h2>
           <p class="sub">Aparecem na faixa cinza, abaixo das formas de pagamento. Sem link nem texto, o espaço some.</p>
+          <div class="seg" id="symSeg"><button type="button" data-sd="M" class="on">Celular</button><button type="button" data-sd="D">Computador</button></div>
+          <div class="pvbox" id="pfbox" style="margin-bottom:18px"><iframe id="pf" title="Prévia do rodapé" scrolling="no" tabindex="-1"></iframe></div>
           <div class="syms">
           <div><h3>Esquerda</h3>
-            <div class="symprev" id="symPrev1"></div>
-            <label for="sym1Img">Link do SVG ou imagem</label><input type="text" id="sym1Img" placeholder="https://…/logo.svg"/>
+            <label for="sym1Img">Link do SVG ou imagem</label><input type="text" id="sym1Img" placeholder="https://…/logo.svg"/><p class="symmsg" id="symMsg1"></p>
             <label for="sym1Text">Texto acima (opcional)</label><input type="text" id="sym1Text" maxlength="30" placeholder="Ex.: Desenvolvido por"/>
-            <label for="sym1Link">Abrir ao clicar (opcional)</label><input type="text" id="sym1Link" placeholder="https://…"/></div>
+            <label for="sym1Link">Abrir ao clicar (opcional)</label><input type="text" id="sym1Link" placeholder="https://…"/>
+            <label for="s1h">Tamanho <output id="o1h"></output></label><input type="range" id="s1h" min="12" max="140"/>
+            <label for="s1x">Posição horizontal <output id="o1x"></output></label><input type="range" id="s1x" min="-150" max="150"/>
+            <label for="s1y">Posição vertical <output id="o1y"></output></label><input type="range" id="s1y" min="-60" max="60"/>
+            <button type="button" class="btn sec sm" id="s1r" style="margin-top:12px">Voltar ao padrão</button></div>
           <div><h3>Direita</h3>
-            <div class="symprev" id="symPrev2"></div>
-            <label for="sym2Img">Link do SVG ou imagem</label><input type="text" id="sym2Img" placeholder="https://…/logo.svg"/>
+            <label for="sym2Img">Link do SVG ou imagem</label><input type="text" id="sym2Img" placeholder="https://…/logo.svg"/><p class="symmsg" id="symMsg2"></p>
             <label for="sym2Text">Texto acima (opcional)</label><input type="text" id="sym2Text" maxlength="30" placeholder="Ex.: Desenvolvido por"/>
-            <label for="sym2Link">Abrir ao clicar (opcional)</label><input type="text" id="sym2Link" placeholder="https://…"/></div>
+            <label for="sym2Link">Abrir ao clicar (opcional)</label><input type="text" id="sym2Link" placeholder="https://…"/>
+            <label for="s2h">Tamanho <output id="o2h"></output></label><input type="range" id="s2h" min="12" max="140"/>
+            <label for="s2x">Posição horizontal <output id="o2x"></output></label><input type="range" id="s2x" min="-150" max="150"/>
+            <label for="s2y">Posição vertical <output id="o2y"></output></label><input type="range" id="s2y" min="-60" max="60"/>
+            <button type="button" class="btn sec sm" id="s2r" style="margin-top:12px">Voltar ao padrão</button></div>
           </div>
         </div>
       </section>
@@ -295,7 +303,7 @@
     footerSocial:"REDES SOCIAIS",footerInfo2:"Acompanhe nossas promoções e novidades",
     footerInfo3:"Razão Social — CNPJ 00.000.000/0001-00",
     footerAddress:"Rua Exemplo, 123 - Centro",footerCep:"CEP 00000-000 — Cidade / UF",
-    favicon:"",metaDescription:"",sym1Text:"",sym1Img:"",sym1Link:"",sym2Text:"",sym2Img:"",sym2Link:"",logoM:{w:150,x:0,y:0},logoD:{w:114,x:0,y:0},products:{}};
+    favicon:"",metaDescription:"",sym1Text:"",sym1Img:"",sym1Link:"",sym2Text:"",sym2Img:"",sym2Link:"",sym1M:{h:28,x:0,y:0},sym1D:{h:28,x:0,y:0},sym2M:{h:28,x:0,y:0},sym2D:{h:28,x:0,y:0},logoM:{w:150,x:0,y:0},logoD:{w:114,x:0,y:0},products:{}};
   var cfg={}, products=[], dirty=false;
   var $=function(s){return document.querySelector(s);};
   // reduz a foto antes de guardar (o navegador só guarda cerca de 5 MB)
@@ -326,7 +334,7 @@
     document.querySelectorAll("#nav a").forEach(function(a){a.classList.toggle("on",a.getAttribute("data-tab")===tab);});
     document.querySelectorAll("[data-pane]").forEach(function(s){s.classList.toggle("on",s.getAttribute("data-pane")===tab);});
     $("#title").textContent=titles[tab]||"";$("#side").classList.remove("open");
-    if(tab==="overview")stats();if(tab==="marca")syncLogo();
+    if(tab==="overview")stats();if(tab==="marca")syncLogo();if(tab==="rodape")syncSym();
   }
   document.querySelectorAll("#nav a").forEach(function(a){a.onclick=function(e){e.preventDefault();go(a.getAttribute("data-tab"));};});
   document.querySelectorAll("[data-go]").forEach(function(b){b.onclick=function(){go(b.getAttribute("data-go"));};});
@@ -340,7 +348,7 @@
     $("#miniBrand").textContent=cfg.brand||"SUA MARCA";
     $("#miniLogo").src=cfg.logo||LPH;
     $("#logoPrev").src=cfg.logo||LPH;
-    syncLogo();[1,2].forEach(symPrev);
+    syncLogo();syncSym();
     var fp=$("#favPrev"); if(fp) fp.src=cfg.favicon||LPH;
     $("#titlePrev").textContent=(cfg.brand||"SUA MARCA")+(cfg.titleSuffix?" - "+cfg.titleSuffix:"");
   }
@@ -350,13 +358,26 @@
   $("#favicon").addEventListener("input",function(){cfg.favicon=this.value;sync();});
   $("#faviconFile").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;readImg(f,128,function(d){cfg.favicon=d;$("#favicon").value="";sync();setDirty(true);toast("Ícone carregado");});});
 
-  // ---- símbolos do rodapé ----
-  function symPrev(n){var b=$("#symPrev"+n),t=$("#sym"+n+"Text").value.trim(),u=$("#sym"+n+"Img").value.trim();b.textContent="";
-    if(t){var s=document.createElement("span");s.textContent=t;b.appendChild(s);}
-    if(/^https:\/\//i.test(u)){var i=document.createElement("img");i.alt="";i.onerror=function(){this.replaceWith("Este link não abriu como imagem.");};i.src=u;b.appendChild(i);}
-    else if(u)b.append("Use um link que comece com https://");
-    else if(!t)b.append("Vazio: não aparece no site");}
-  [1,2].forEach(function(n){["Text","Img"].forEach(function(k){$("#sym"+n+k).addEventListener("input",function(){symPrev(n);});});});
+  // ---- símbolos do rodapé: tamanho e posição com prévia ao vivo ----
+  var sdev="M";
+  function so(n){var k="sym"+n+sdev;if(!cfg[k])cfg[k]=clone(DEFAULTS[k]);return cfg[k];}
+  function postF(){var f=$("#pf");if(!f.src)return;var o={};[1,2].forEach(function(n){["Text","Img","Link"].forEach(function(k){o["sym"+n+k]=$("#sym"+n+k).value;});["M","D"].forEach(function(d){o["sym"+n+d]=cfg["sym"+n+d];});});
+    f.contentWindow.postMessage({type:"foot-preview",cfg:o},location.origin);}
+  function fitF(){var b=$("#pfbox"),w=b.parentNode.clientWidth-40;if(w<50)return;var W=sdev==="M"?375:1280,H=sdev==="M"?330:360,k=Math.min(1,w/W),f=$("#pf");
+    f.style.width=W+"px";f.style.height=H+"px";f.style.transform="scale("+k+")";b.style.width=W*k+"px";b.style.height=H*k+"px";
+    if(!f.getAttribute("src"))f.src="index.html?preview=1&foot=1";}
+  function syncSym(){if(!cfg.products)return;[1,2].forEach(function(n){var o=so(n);["h","x","y"].forEach(function(a){$("#s"+n+a).value=o[a];$("#o"+n+a).textContent=o[a]+" px";});});fitF();postF();}
+  [1,2].forEach(function(n){
+    ["h","x","y"].forEach(function(a){$("#s"+n+a).addEventListener("input",function(){so(n)[a]=+this.value;$("#o"+n+a).textContent=this.value+" px";postF();});});
+    $("#s"+n+"r").onclick=function(){cfg["sym"+n+sdev]=clone(DEFAULTS["sym"+n+sdev]);syncSym();setDirty(true);};
+    ["Text","Img","Link"].forEach(function(k){$("#sym"+n+k).addEventListener("input",postF);});
+    $("#sym"+n+"Img").addEventListener("input",function(){var u=this.value.trim(),m=$("#symMsg"+n),el=this;m.textContent="";if(!u)return;
+      if(!/^https:\/\//i.test(u)){m.textContent="Use um link que comece com https://";return;}
+      var i=new Image();i.onerror=function(){if(el.value.trim()===u)m.textContent="Este link não abriu como imagem.";};i.src=u;});});
+  document.querySelectorAll("#symSeg [data-sd]").forEach(function(b){b.onclick=function(){sdev=b.getAttribute("data-sd");
+    document.querySelectorAll("#symSeg [data-sd]").forEach(function(x){x.classList.toggle("on",x===b);});syncSym();};});
+  window.addEventListener("message",function(e){if(e.origin===location.origin&&e.source===$("#pf").contentWindow&&e.data&&e.data.type==="logo-preview-ready")postF();});
+  window.addEventListener("resize",fitF);
 
   // ---- logo: tamanho e posição com prévia ao vivo ----
   var dev="M",LW={M:375,D:1280},LH={M:260,D:300};
