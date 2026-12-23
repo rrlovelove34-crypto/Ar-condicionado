@@ -135,7 +135,7 @@
 /* ===== etapas Dados e Entrega ===== */
 .ck-steps .on{color:#e52a2b}
 .ck-steps i.on{background:#e52a2b}
-.ck-adv .ck-steps .ck-dt{display:revert}
+@media (max-width:899px){.ck-adv .ck-steps .ck-dt{display:revert}.ck-adv .ck-steps i.ck-dt{display:block}}
 .ck-g2 .ck-card{margin-bottom:20px}
 .ck-pes{padding:21px 12px 22px}
 .ck-intro{font-size:14px;line-height:20px;margin-top:6px !important;color:#6b6b6b}
