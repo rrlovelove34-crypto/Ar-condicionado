@@ -86,6 +86,7 @@
     tagColumns();
     wireGallery();
     addVoltage();
+    wireDisclosures();
     mountFrete();
     fixFooter();
     footerExtras(cfg);
@@ -251,6 +252,29 @@
     if (im.complete && im.naturalWidth === 0 && im.getAttribute("src") && im.getAttribute("src").indexOf("placeholder-prod") < 0) {
       im.removeAttribute("srcset"); im.src = ph;
     }
+  }
+
+  // acordeão: Descrição e Informações Técnicas começam recolhidas e abrem ao clicar
+  function wireDisclosures() {
+    if (!isProductPage()) return;
+    var trigs = document.querySelectorAll('[class*="disclosure-layout-1-x-trigger"]'), i;
+    for (i = 0; i < trigs.length; i++) (function (tr) {
+      if (tr.__disc) return;
+      var id = tr.getAttribute("aria-controls");
+      var c = id ? document.getElementById(id) : null;
+      if (!c && tr.parentElement) c = tr.parentElement.querySelector('[class*="disclosure-layout-1-x-content"]');
+      if (!c) return;
+      tr.__disc = 1;
+      c.style.display = "none";
+      tr.setAttribute("aria-expanded", "false");
+      tr.style.cursor = "pointer";
+      tr.addEventListener("click", function (e) {
+        e.preventDefault();
+        var open = c.style.display !== "none";
+        c.style.display = open ? "none" : "";
+        tr.setAttribute("aria-expanded", open ? "false" : "true");
+      });
+    })(trigs[i]);
   }
 
   // galeria: miniaturas clicáveis + setas ‹ › navegando a imagem principal (ver uma por vez)
