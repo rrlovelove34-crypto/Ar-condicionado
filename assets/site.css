@@ -72,7 +72,6 @@ img[data-cfg="prodimg"]{height:auto !important;width:100% !important;object-fit:
 .thumb-active{box-shadow:inset 0 -2px 0 #111}
 
 /* Voltagem: opção selecionada */
-.vtex-store-components-3-x-skuSelectorOptionsList .v-sel .vtex-store-components-3-x-skuSelectorInternalBox{border:2px solid #111 !important;box-shadow:inset 0 0 0 1px #111}
 
 /* ===== Rodapé mobile: empilha colunas, centraliza, ícones em linha que quebra ===== */
 @media (max-width:768px){
