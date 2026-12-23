@@ -223,7 +223,8 @@ img.vtex-store-components-3-x-logoImage[data-cfg="logo"]{width:var(--ld-w,114px)
 /* rodape ajustavel no painel: altura da parte cinza e tamanho dos icones */
 @media (min-width:769px){
   .vtex-flex-layout-0-x-flexRow--footer-bottom{padding-top:var(--fdt,44px) !important;padding-bottom:var(--fdb,53px) !important}
-  .vtex-list-context-0-x-list--footer-icons-payment{zoom:var(--fdp,1)}
+  .vtex-list-context-0-x-list--footer-icons-payment{grid-template-columns:repeat(5,min(calc(var(--fdp,1)*34px),5.2vw)) !important;width:max-content}
+  .vtex-list-context-0-x-imageElement--footer-icons-payment{zoom:var(--fdp,1)}
   .vtex-list-context-0-x-list--footer-icons-social{zoom:var(--fds,1)}
 }
 @media (max-width:768px){

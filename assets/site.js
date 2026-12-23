@@ -55,7 +55,8 @@
   function visible(sel) { return [].slice.call(document.querySelectorAll(sel)).filter(function (x) { return x.offsetWidth; })[0]; }
   function toFooter() {
     var s = footFocus === "social" && visible('.mf-icons,[class*="list--footer-icons-social"]');
-    if (s) s.scrollIntoView({ block: "center" }); else window.scrollTo(0, document.documentElement.scrollHeight);
+    window.scrollTo(0, document.documentElement.scrollHeight);
+    if (s && s.getBoundingClientRect().top < 0) s.scrollIntoView({ block: "center" });
     var g = visible('.mf-gray,[class*="flexRow--footer-bottom"]'); if (!g) return;
     var r = g.getBoundingClientRect(); // o painel usa isto para posicionar as alças de arrastar
     window.parent.postMessage({ type: "foot-size", top: r.top, bottom: r.bottom }, location.origin);
@@ -140,7 +141,7 @@
         '<a class="m-logo" href="' + root + 'index.html"><img data-cfg="logo" alt=""/></a>' +
         '<div class="m-right">' +
           '<a class="m-ic-btn m-acct" href="#" aria-label="Minha conta">' + SVG.user + '</a>' +
-          '<a class="m-ic-btn m-cart" href="#" aria-label="Carrinho">' + SVG.cart + '<span class="m-badge">0</span></a>' +
+          '<a class="m-ic-btn m-cart" href="#" aria-label="Carrinho">' + SVG.cart + '<span class="m-badge" hidden></span></a>' +
         '</div>' +
       '</div>' +
       '<form class="m-search" onsubmit="return false">' +
@@ -347,6 +348,12 @@
     document.body.appendChild(el);
     updateCustomFooter(cfg);
   }
+  // número do carrinho: só aparece quando há itens
+  function setCartCount(n) {
+    n = Math.max(0, parseInt(n, 10) || 0);
+    [].forEach.call(document.querySelectorAll(".m-badge"), function (b) { b.textContent = n || ""; b.hidden = !n; });
+  }
+  window.setCartCount = setCartCount;
   // altura da parte cinza (t = espaço em cima, b = embaixo) e tamanho dos ícones (p = pagamento, s = redes), por aparelho
   var FOOT_SIZE = { M: { t: 26, b: 32, p: 46, s: 24 }, D: { t: 44, b: 53, p: 34, s: 24 } }, FOOT_MAX = { t: 200, b: 200, p: 80, s: 60 };
   function applyFootSizes(cfg) {
