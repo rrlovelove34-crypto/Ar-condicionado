@@ -1,0 +1,17 @@
+/* Ajustes de layout/responsividade — sobrepõem o tema (carregado por último) */
+html,body{max-width:100%;overflow-x:hidden}
+
+/* imagens de produto nunca estouram */
+img[data-cfg="prodimg"]{max-width:100%;height:auto;object-fit:contain}
+
+/* grade de produtos padrão e responsiva */
+.vtex-search-result-3-x-gallery{display:flex;flex-wrap:wrap;align-items:stretch}
+.vtex-search-result-3-x-galleryItem{box-sizing:border-box;width:25% !important}
+@media (max-width:1024px){.vtex-search-result-3-x-galleryItem{width:33.3333% !important}}
+@media (max-width:640px){.vtex-search-result-3-x-galleryItem{width:50% !important}}
+
+/* esconde resquícios de paginação dinâmica (não funcionam em página estática) */
+[class*="search-fetch-more"],[class*="search-fetch-previous"]{display:none !important}
+
+/* evita que linhas do cabeçalho forcem rolagem lateral */
+.vtex-store-components-3-x-searchBarContainer{max-width:100%}
