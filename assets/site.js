@@ -25,9 +25,9 @@
 
   var SVG = {
     menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>',
-    user: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="7.5" r="4"/><path d="M4 20.2C4 15.8 7.6 13 12 13s8 2.8 8 7.2a.9.9 0 0 1-.9.8H4.9a.9.9 0 0 1-.9-.8z"/></svg>',
-    cart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h2.3l1.9 11.1a1.5 1.5 0 0 0 1.5 1.25h8.9a1.5 1.5 0 0 0 1.48-1.2L20.6 7H6.2"/><circle cx="9" cy="20" r="1.35"/><circle cx="17" cy="20" r="1.35"/></svg>',
-    search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>'
+    user: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="6" r="6"/><path d="M0 22.6C0 17.6 5.4 14 12 14s12 3.6 12 8.6c0 .8-.6 1.4-1.4 1.4H1.4C.6 24 0 23.4 0 22.6z"/></svg>',
+    cart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 2.8h2.4L7.2 15.2h13L22.6 6H4.8M6 10.6h15.4M10.2 6l.8 9.2M14 6v9.2M18.2 6l-.8 9.2"/><circle cx="8.6" cy="20" r="2"/><circle cx="18.6" cy="20" r="2"/></svg>',
+    search: '<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="9" stroke-width="1.4"/><path d="M17.6 17.6l6.2 6.2" stroke-width="2.6"/></svg>'
   };
 
   // favicon (ícone da aba) e descrição (meta description)
