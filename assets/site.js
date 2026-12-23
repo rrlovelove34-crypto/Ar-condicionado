@@ -135,10 +135,9 @@
           msg.hidden = true;
           show(addr, "<b>Entregar em:</b> " + [d.logradouro, d.bairro].filter(Boolean).join(", ") +
             (d.logradouro ? "<br>" : "") + (d.localidade || "") + (d.uf ? " - " + d.uf : "") + " • " + (d.cep || cep.value));
-          var f = fretePorUF(d.uf);
           show(opts,
-            '<li><div><div class="nm">Frete Grátis (padrão)</div><div class="eta">' + f.padraoEta + '</div></div><div class="val">Grátis</div></li>' +
-            '<li><div><div class="nm">Expresso</div><div class="eta">' + f.expEta + '</div></div><div class="val pago">' + f.expVal + '</div></li>');
+            '<li><label class="op-l"><input type="radio" name="frete-op" checked> Frete Grátis</label>' +
+            '<span class="op-m">Em até 2 dias úteis</span><span class="val">Grátis</span></li>');
         })
         .catch(function () { btn.disabled = false; msg.className = "frete-msg err"; show(msg, "Não foi possível consultar agora. Tente novamente."); hide(); });
     }
