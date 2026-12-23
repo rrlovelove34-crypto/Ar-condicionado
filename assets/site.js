@@ -264,7 +264,7 @@
     } catch (e) {}
   }
 
-  // injeta 110V e 220V no grupo Voltagem (ambos mostram os mesmos produtos)
+  // opção 220V no grupo Voltagem (todos os produtos são 220V)
   function addVoltageFilter() {
     var titles = document.querySelectorAll('[class*="filterTitle"]'), i;
     for (i = 0; i < titles.length; i++) {
@@ -273,8 +273,7 @@
       if (!box || box.querySelector(".volt-inject")) continue;
       var d = document.createElement("div");
       d.className = "volt-inject";
-      d.innerHTML = '<label class="volt-op"><input type="checkbox"> <span>110V</span></label>' +
-        '<label class="volt-op"><input type="checkbox"> <span>220V</span></label>';
+      d.innerHTML = '<label class="volt-op"><input type="checkbox"> <span>220V</span></label>';
       box.appendChild(d);
     }
   }
@@ -361,7 +360,7 @@
   }
   // carrinho guardado no navegador do cliente: [{id, v: voltagem, q: quantidade}]
   var Cart = {
-    get: function () { try { var c = JSON.parse(localStorage.getItem("cart") || "[]"); return Array.isArray(c) ? c.filter(function (x) { return x && x.id && x.q > 0; }) : []; } catch (e) { return []; } },
+    get: function () { try { var c = JSON.parse(localStorage.getItem("cart") || "[]"); return Array.isArray(c) ? c.filter(function (x) { return x && x.id && x.q > 0 && x.v !== "110V"; }) : []; } catch (e) { return []; } },
     set: function (c) { try { localStorage.setItem("cart", JSON.stringify(c)); } catch (e) {} setCartCount(Cart.count()); },
     count: function () { return Cart.get().reduce(function (n, x) { return n + x.q; }, 0); },
     // more = true soma mais um; senão só garante que o produto está no carrinho
@@ -476,19 +475,11 @@
     render();
   }
 
-  // adiciona a opção 110V ao lado da 220V (seleção visual ao clicar)
+  // voltagem do produto: 220V já selecionada
   function addVoltage() {
     if (!isProductPage()) return;
     var list = document.querySelector(".vtex-store-components-3-x-skuSelectorOptionsList");
     if (!list) return;
-    if (!/110\s*V/i.test(list.textContent)) {
-      var opt220 = null, kids = list.children, i;
-      for (i = 0; i < kids.length; i++) if (/220\s*V/i.test(kids[i].textContent)) opt220 = kids[i];
-      if (!opt220) return;
-      var opt110 = opt220.cloneNode(true);
-      (function walk(n) { if (n.nodeType === 3) n.nodeValue = n.nodeValue.replace(/220/g, "110"); else for (var j = 0; j < n.childNodes.length; j++) walk(n.childNodes[j]); })(opt110);
-      list.insertBefore(opt110, opt220);
-    }
     if (list.__volt) return; list.__volt = 1;
     var opts = list.children, k;
     function sel(el) { for (var m = 0; m < opts.length; m++) opts[m].classList.remove("v-sel"); el.classList.add("v-sel"); }
