@@ -69,3 +69,18 @@ img[data-cfg="prodimg"]{height:auto !important;width:100% !important;object-fit:
 
 /* Voltagem: opção selecionada */
 .vtex-store-components-3-x-skuSelectorOptionsList .v-sel .vtex-store-components-3-x-skuSelectorInternalBox{border:2px solid #111 !important;box-shadow:inset 0 0 0 1px #111}
+
+/* ===== Rodapé mobile: empilha colunas, centraliza, ícones em linha que quebra ===== */
+@media (max-width:768px){
+  .m-footer [class*="flexRow"],.m-footer [class*="flexRowContent"]{flex-wrap:wrap !important;justify-content:center !important;width:100% !important;max-width:100% !important}
+  .m-footer [class*="flexColChild"]{flex:1 1 100% !important;max-width:100% !important;text-align:center !important}
+  .m-footer [class*="flexCol--"]{width:100% !important;max-width:100% !important}
+  .m-footer img{display:inline-block}
+}
+
+/* ===== Botão "Ver mais" (mobile) ===== */
+.ver-mais{display:none}
+@media (max-width:768px){
+  .ver-mais{display:block;width:90%;max-width:360px;margin:18px auto 24px;padding:15px 20px;background:#9e9e9e;color:#fff;border:0;border-radius:6px;font-size:16px;font-weight:700;cursor:pointer;letter-spacing:.3px}
+  .ver-mais:active{background:#8a8a8a}
+}

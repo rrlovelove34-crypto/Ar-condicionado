@@ -69,6 +69,34 @@
     wireGallery();
     addVoltage();
     mountFrete();
+    fixFooter();
+    mobilePaginate();
+  }
+
+  // rodapé mobile: empilha as colunas em uma só (o CSS cuida do resto)
+  function fixFooter() {
+    var f = document.querySelector(".vtex-store-footer-2-x-footerLayout");
+    if (f) f.classList.add("m-footer");
+  }
+
+  // "Ver mais" no mobile: começa com 10 produtos e revela +5 a cada clique
+  function mobilePaginate() {
+    if (window.innerWidth > 768) return;
+    var gallery = document.querySelector(".vtex-search-result-3-x-gallery");
+    if (!gallery || gallery.__pag) return;
+    var items = gallery.querySelectorAll(".vtex-search-result-3-x-galleryItem");
+    if (items.length <= 10) return;
+    gallery.__pag = 1;
+    var shown = 10, step = 5;
+    var btn = document.createElement("button");
+    btn.className = "ver-mais"; btn.type = "button"; btn.textContent = "Ver mais";
+    function render() {
+      for (var i = 0; i < items.length; i++) items[i].style.display = i < shown ? "" : "none";
+      btn.style.display = shown < items.length ? "block" : "none";
+    }
+    btn.addEventListener("click", function () { shown = Math.min(items.length, shown + step); render(); });
+    if (gallery.parentNode) gallery.parentNode.insertBefore(btn, gallery.nextSibling);
+    render();
   }
 
   // adiciona a opção 110V ao lado da 220V (seleção visual ao clicar)
