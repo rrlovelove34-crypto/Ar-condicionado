@@ -292,13 +292,13 @@
         if (sel.btu.length) ok = ok && sel.btu.indexOf(it.getAttribute("data-btu")) >= 0;
         if (sel.brand.length) ok = ok && sel.brand.indexOf(it.getAttribute("data-brand")) >= 0;
         if (sel.cat.length) ok = ok && sel.cat.indexOf("ar condicionado") >= 0;
-        it.style.display = ok ? "" : "none";
+        it.__off = !ok;
       });
       var cnt = document.querySelector('[class*="totalProducts"]');
-      if (cnt) { var vis = 0; for (var j = 0; j < items.length; j++) if (items[j].style.display !== "none") vis++;
+      if (cnt) { var vis = 0; for (var j = 0; j < items.length; j++) if (!items[j].__off) vis++;
         cnt.innerHTML = cnt.innerHTML.replace(/\d+/, vis); }
     }
-    cbs.forEach(function (cb) { cb.addEventListener("change", apply); });
+    cbs.forEach(function (cb) { cb.addEventListener("change", function () { apply(); if (gallery.__page) gallery.__page(); }); });
   }
 
   // ===== Rodapé mobile novo e limpo (ordem: central > redes > empresa > legal > links > pagamento > powered) =====
@@ -379,26 +379,26 @@
     if (f) f.classList.add("m-footer");
   }
 
-  // "Ver mais" no mobile: começa com 10 produtos e revela +5 a cada clique
+  // "Ver mais": 10 produtos e mais 10 a cada clique (celular e computador), respeitando os filtros
   function mobilePaginate() {
-    if (window.innerWidth > 768) return;
     var gallery = document.querySelector(".vtex-search-result-3-x-gallery");
-    if (!gallery || gallery.__pag) return;
-    var items = gallery.querySelectorAll(".vtex-search-result-3-x-galleryItem");
-    if (items.length <= 10) return;
-    gallery.__pag = 1;
-    var shown = 10, step = 5;
-    var wrap = document.createElement("div");
-    wrap.className = "ver-mais-wrap";
-    var btn = document.createElement("button");
-    btn.className = "ver-mais"; btn.type = "button"; btn.textContent = "Ver mais";
+    if (!gallery || gallery.__page) return;
+    var items = [].slice.call(gallery.querySelectorAll(".vtex-search-result-3-x-galleryItem"));
+    var STEP = 10, shown = STEP;
+    var wrap = document.createElement("div"); wrap.className = "ver-mais-wrap";
+    var btn = document.createElement("button"); btn.className = "ver-mais"; btn.type = "button"; btn.textContent = "Ver mais";
+    var none = document.createElement("p"); none.className = "sem-produtos"; none.textContent = "Nenhum produto com esses filtros."; none.hidden = true;
     wrap.appendChild(btn);
     function render() {
-      for (var i = 0; i < items.length; i++) items[i].style.display = i < shown ? "" : "none";
-      wrap.style.display = shown < items.length ? "" : "none";
+      var ok = items.filter(function (it) { return !it.__off; });
+      items.forEach(function (it) { it.style.display = "none"; });
+      ok.slice(0, shown).forEach(function (it) { it.style.display = ""; });
+      wrap.style.display = shown < ok.length ? "" : "none";
+      none.hidden = ok.length > 0;
     }
-    btn.addEventListener("click", function () { shown = Math.min(items.length, shown + step); render(); });
-    gallery.appendChild(wrap); // dentro da grade, como linha inteira abaixo dos produtos
+    btn.addEventListener("click", function () { shown += STEP; render(); });
+    gallery.__page = function () { shown = STEP; render(); }; // filtro mudou: volta aos 10 primeiros
+    gallery.appendChild(none); gallery.appendChild(wrap);
     render();
   }
 
