@@ -73,6 +73,33 @@
     }
   }
 
+  // ---------- menu mobile (abre nos três traços) ----------
+  // categorias com link vazio ainda são estáticas: basta preencher o endereço quando existirem
+  var MENU = [["Televisores", ""], ["Soundbar", ""], ["Impressoras 3D", ""], ["Ar condicionado", "index.html"],
+    ["Bike Elétrica", ""], ["Notebook", ""], ["Fotografia", ""], ["Cupons", ""]];
+  function buildMenu(btn) {
+    var arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M8 4l8 8-8 8"/></svg>';
+    var m = document.createElement("div");
+    m.id = "m-drawer"; m.setAttribute("role", "dialog"); m.setAttribute("aria-modal", "true"); m.setAttribute("aria-label", "Menu");
+    m.innerHTML = '<div class="md-panel"><div class="md-head"><h2>Menu</h2><button type="button" class="md-x" aria-label="Fechar menu">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3l18 18M21 3L3 21"/></svg></button></div>' +
+      '<form class="md-search" onsubmit="return false"><input type="search" aria-label="Buscar" placeholder="Você procura por qual produto?"/><button type="submit" aria-label="Buscar">' + SVG.search + '</button></form>' +
+      '<div class="md-btns"><button type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="7" r="5.500"/><path d="M3.500 23c0-6 3.500-9 8.500-9s8.500 3 8.500 9"/></svg>Minha Conta</button>' +
+      '<button type="button" class="red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V2l3 2 3-2 3 2 3-2 3 2v13M4 21h15.500a2.500 2.500 0 0 0 2.500-2.500V17H8v1.500A2.500 2.500 0 0 1 5.500 21"/></svg>Meus Pedidos</button></div><nav>' +
+      MENU.map(function (c) { return c[1] ? '<a href="' + root + c[1] + '">' + c[0] + arrow + '</a>' : '<button type="button">' + c[0] + arrow + '</button>'; }).join("") + '</nav></div>';
+    document.body.appendChild(m);
+    var x = m.querySelector(".md-x");
+    function toggle(on) {
+      m.classList.toggle("on", on); btn.setAttribute("aria-expanded", on ? "true" : "false");
+      document.documentElement.style.overflow = on ? "hidden" : ""; (on ? x : btn).focus({ preventScroll: true });
+    }
+    btn.setAttribute("aria-expanded", "false");
+    btn.addEventListener("click", function () { toggle(true); });
+    x.addEventListener("click", function () { toggle(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && m.classList.contains("on")) toggle(false); });
+    window.addEventListener("resize", function () { if (window.innerWidth > 768 && m.classList.contains("on")) toggle(false); });
+  }
+
   // ---------- cabeçalho mobile ----------
   function buildHeader(cfg) {
     if (document.getElementById("m-topbar")) return;
@@ -92,6 +119,7 @@
         '<button type="submit" aria-label="Buscar">' + SVG.search + '</button>' +
       '</form>';
     document.body.insertBefore(h, document.body.firstChild);
+    buildMenu(h.querySelector(".m-menu"));
   }
 
   // ---------- aplicar configuração ----------
