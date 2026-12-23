@@ -131,6 +131,7 @@
       <a data-tab="overview" class="on"><span class="ic">▣</span> Visão geral</a>
       <a data-tab="marca"><span class="ic">◈</span> Marca</a>
       <a data-tab="rodape"><span class="ic">☰</span> Rodapé</a>
+      <a data-tab="simbck"><span class="ic">◇</span> Símbolos rodapé checkout</a>
       <a data-tab="produtos"><span class="ic">▦</span> Produtos</a>
       <a data-tab="dados"><span class="ic">⇅</span> Publicar</a>
     </nav>
@@ -272,6 +273,34 @@
         </div>
       </section>
 
+      <!-- SIMBOLOS RODAPE CHECKOUT -->
+      <section class="pane" data-pane="simbck">
+        <div class="card">
+          <h2>Símbolos rodapé checkout</h2>
+          <p class="sub">Aparecem na faixa escura no fim da página de checkout; prefira imagens claras. São separados dos símbolos do rodapé da loja. Sem link nem texto, o espaço some.</p>
+          <div class="seg" id="csymSeg"><button type="button" data-cd="M" class="on">Celular</button><button type="button" data-cd="D">Computador</button></div>
+          <div class="pvbox" id="pcbox" style="margin-bottom:18px"><iframe id="pc" title="Prévia do rodapé do checkout" scrolling="no" tabindex="-1"></iframe></div>
+          <div class="syms">
+          <div><h3>Esquerda</h3>
+            <label for="csym1Img">Link do SVG ou imagem</label><input type="text" id="csym1Img" placeholder="https://…/logo.svg"/><p class="symmsg" id="csymMsg1"></p>
+            <label for="csym1Text">Texto acima (opcional)</label><input type="text" id="csym1Text" maxlength="30" placeholder="Ex.: Desenvolvido por"/>
+            <label for="csym1Link">Abrir ao clicar (opcional)</label><input type="text" id="csym1Link" placeholder="https://…"/>
+            <label for="c1h">Tamanho <output id="oc1h"></output></label><input type="range" id="c1h" min="12" max="140"/>
+            <label for="c1x">Posição horizontal <output id="oc1x"></output></label><input type="range" id="c1x" min="-150" max="150"/>
+            <label for="c1y">Posição vertical <output id="oc1y"></output></label><input type="range" id="c1y" min="-60" max="60"/>
+            <button type="button" class="btn sec sm" id="c1r" style="margin-top:12px">Voltar ao padrão</button></div>
+          <div><h3>Direita</h3>
+            <label for="csym2Img">Link do SVG ou imagem</label><input type="text" id="csym2Img" placeholder="https://…/logo.svg"/><p class="symmsg" id="csymMsg2"></p>
+            <label for="csym2Text">Texto acima (opcional)</label><input type="text" id="csym2Text" maxlength="30" placeholder="Ex.: Desenvolvido por"/>
+            <label for="csym2Link">Abrir ao clicar (opcional)</label><input type="text" id="csym2Link" placeholder="https://…"/>
+            <label for="c2h">Tamanho <output id="oc2h"></output></label><input type="range" id="c2h" min="12" max="140"/>
+            <label for="c2x">Posição horizontal <output id="oc2x"></output></label><input type="range" id="c2x" min="-150" max="150"/>
+            <label for="c2y">Posição vertical <output id="oc2y"></output></label><input type="range" id="c2y" min="-60" max="60"/>
+            <button type="button" class="btn sec sm" id="c2r" style="margin-top:12px">Voltar ao padrão</button></div>
+          </div>
+        </div>
+      </section>
+
       <!-- PRODUTOS -->
       <section class="pane" data-pane="produtos">
         <div class="card">
@@ -313,7 +342,7 @@
     footerSocial:"REDES SOCIAIS",footerInfo2:"Acompanhe nossas promoções e novidades",
     footerInfo3:"Razão Social — CNPJ 00.000.000/0001-00",
     footerAddress:"Rua Exemplo, 123 - Centro",footerCep:"CEP 00000-000 — Cidade / UF",
-    favicon:"",metaDescription:"",sym1Text:"",sym1Img:"",sym1Link:"",sym2Text:"",sym2Img:"",sym2Link:"",sym1M:{h:28,x:0,y:0},sym1D:{h:28,x:0,y:0},sym2M:{h:28,x:0,y:0},sym2D:{h:28,x:0,y:0},footM:{t:26,b:32,p:46,s:24},footD:{t:44,b:53,p:34,s:24},logoM:{w:150,x:0,y:0},logoD:{w:114,x:0,y:0},products:{}};
+    favicon:"",metaDescription:"",sym1Text:"",sym1Img:"",sym1Link:"",sym2Text:"",sym2Img:"",sym2Link:"",sym1M:{h:28,x:0,y:0},sym1D:{h:28,x:0,y:0},sym2M:{h:28,x:0,y:0},sym2D:{h:28,x:0,y:0},footM:{t:26,b:32,p:46,s:24},footD:{t:44,b:53,p:34,s:24},csym1Text:"",csym1Img:"",csym1Link:"",csym1M:{h:28,x:0,y:0},csym1D:{h:28,x:0,y:0},csym2Text:"",csym2Img:"",csym2Link:"",csym2M:{h:28,x:0,y:0},csym2D:{h:28,x:0,y:0},logoM:{w:150,x:0,y:0},logoD:{w:114,x:0,y:0},products:{}};
   var cfg={}, products=[], dirty=false;
   var $=function(s){return document.querySelector(s);};
   // reduz a foto antes de guardar (o navegador só guarda cerca de 5 MB)
@@ -339,26 +368,26 @@
   function start(){fillForm();loadProducts();setDirty(false);}
 
   // ---- nav ----
-  var titles={overview:"Visão geral",marca:"Marca",rodape:"Rodapé",produtos:"Produtos",dados:"Publicar"};
+  var titles={overview:"Visão geral",marca:"Marca",rodape:"Rodapé",simbck:"Símbolos rodapé checkout",produtos:"Produtos",dados:"Publicar"};
   function go(tab){
     document.querySelectorAll("#nav a").forEach(function(a){a.classList.toggle("on",a.getAttribute("data-tab")===tab);});
     document.querySelectorAll("[data-pane]").forEach(function(s){s.classList.toggle("on",s.getAttribute("data-pane")===tab);});
     $("#title").textContent=titles[tab]||"";$("#side").classList.remove("open");
-    if(tab==="overview")stats();if(tab==="marca")syncLogo();if(tab==="rodape")syncSym();
+    if(tab==="overview")stats();if(tab==="marca")syncLogo();if(tab==="rodape")syncSym();if(tab==="simbck")syncC();
   }
   document.querySelectorAll("#nav a").forEach(function(a){a.onclick=function(e){e.preventDefault();go(a.getAttribute("data-tab"));};});
   document.querySelectorAll("[data-go]").forEach(function(b){b.onclick=function(){go(b.getAttribute("data-go"));};});
   $("#hamb").onclick=function(){$("#side").classList.toggle("open");};
 
   // ---- form ----
-  var ids=["brand","titleSuffix","logo","favicon","metaDescription","footerEmail","footerSocial","footerInfo2","footerInfo3","footerAddress","footerCep","sym1Text","sym1Img","sym1Link","sym2Text","sym2Img","sym2Link"];
+  var ids=["brand","titleSuffix","logo","favicon","metaDescription","footerEmail","footerSocial","footerInfo2","footerInfo3","footerAddress","footerCep","sym1Text","sym1Img","sym1Link","sym2Text","sym2Img","sym2Link","csym1Text","csym1Img","csym1Link","csym2Text","csym2Img","csym2Link"];
   function fillForm(){ids.forEach(function(k){var el=$("#"+k);if(el)el.value=/^data:/.test(cfg[k]||"")?"":cfg[k]||"";});sync();}
   function readForm(){ids.forEach(function(k){var el=$("#"+k);if(el&&!((k==="logo"||k==="favicon")&&!el.value&&/^data:/.test(cfg[k]||"")))cfg[k]=el.value;});}
   function sync(){
     $("#miniBrand").textContent=cfg.brand||"SUA MARCA";
     $("#miniLogo").src=cfg.logo||LPH;
     $("#logoPrev").src=cfg.logo||LPH;
-    syncLogo();syncSym();
+    syncLogo();syncSym();syncC();
     var fp=$("#favPrev"); if(fp) fp.src=cfg.favicon||LPH;
     $("#titlePrev").textContent=(cfg.brand||"SUA MARCA")+(cfg.titleSuffix?" - "+cfg.titleSuffix:"");
   }
@@ -401,6 +430,27 @@
     document.querySelectorAll("#symSeg [data-sd]").forEach(function(x){x.classList.toggle("on",x===b);});syncSym();};});
   window.addEventListener("message",function(e){if(e.origin===location.origin&&e.source===$("#pf").contentWindow&&e.data&&e.data.type==="logo-preview-ready")postF();});
   window.addEventListener("resize",fitF);
+
+  // ---- símbolos do rodapé do checkout (separados dos da loja) ----
+  var cdev="M";
+  function co(n){var k="csym"+n+cdev;if(!cfg[k])cfg[k]=clone(DEFAULTS[k]);return cfg[k];}
+  function postC(){var f=$("#pc");if(!f.src)return;var o={};[1,2].forEach(function(n){["Text","Img","Link"].forEach(function(k){o["csym"+n+k]=$("#csym"+n+k).value;});["M","D"].forEach(function(d){o["csym"+n+d]=cfg["csym"+n+d];});});
+    f.contentWindow.postMessage({type:"foot-preview",cfg:o},location.origin);}
+  function fitC(){var b=$("#pcbox"),w=b.parentNode.clientWidth-40;if(w<50)return;var W=cdev==="M"?375:1440,H=cdev==="M"?420:440,k=Math.min(1,w/W),f=$("#pc");
+    f.style.width=W+"px";f.style.height=H+"px";f.style.transform="scale("+k+")";b.style.width=W*k+"px";b.style.height=H*k+"px";
+    if(!f.getAttribute("src"))f.src="checkout.html?preview=1&foot=1";}
+  function syncC(){if(!cfg.products)return;[1,2].forEach(function(n){var o=co(n);["h","x","y"].forEach(function(a){$("#c"+n+a).value=o[a];$("#oc"+n+a).textContent=o[a]+" px";});});fitC();postC();}
+  [1,2].forEach(function(n){
+    ["h","x","y"].forEach(function(a){$("#c"+n+a).addEventListener("input",function(){co(n)[a]=+this.value;$("#oc"+n+a).textContent=this.value+" px";postC();});});
+    $("#c"+n+"r").onclick=function(){cfg["csym"+n+cdev]=clone(DEFAULTS["csym"+n+cdev]);syncC();setDirty(true);};
+    ["Text","Img","Link"].forEach(function(k){$("#csym"+n+k).addEventListener("input",postC);});
+    $("#csym"+n+"Img").addEventListener("input",function(){var u=this.value.trim(),m=$("#csymMsg"+n),el=this;m.textContent="";if(!u)return;
+      if(!/^https:\/\//i.test(u)){m.textContent="Use um link que comece com https://";return;}
+      var i=new Image();i.onerror=function(){if(el.value.trim()===u)m.textContent="Este link não abriu como imagem.";};i.src=u;});});
+  document.querySelectorAll("#csymSeg [data-cd]").forEach(function(b){b.onclick=function(){cdev=b.getAttribute("data-cd");
+    document.querySelectorAll("#csymSeg [data-cd]").forEach(function(x){x.classList.toggle("on",x===b);});syncC();};});
+  window.addEventListener("message",function(e){if(e.origin===location.origin&&e.source===$("#pc").contentWindow&&e.data&&e.data.type==="logo-preview-ready")postC();});
+  window.addEventListener("resize",fitC);
 
   // ---- logo: tamanho e posição com prévia ao vivo ----
   var dev="M",LW={M:375,D:1280},LH={M:260,D:300};

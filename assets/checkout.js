@@ -22,7 +22,7 @@ window.renderCheckout = function (S) {
 
   function item(x, i) {
     var p = P[x.id], nm = plain(p.name);
-    return '<div class="ck-item"><a class="ck-ph" href="' + esc(p.url) + '" tabindex="-1" aria-hidden="true"><img src="' + esc(own(x.id).img || p.thumb) + '" alt=""></a><div>' +
+    return '<div class="ck-item"><a class="ck-ph" href="' + esc(p.url) + '" tabindex="-1" aria-hidden="true"><img src="' + esc(own(x.id).img || p.thumb) + '" alt=""></a><div class="ck-inf">' +
       '<a class="ck-name" href="' + esc(p.url) + '" title="' + esc(nm) + '">' + esc(nm) + '</a>' +
       '<p class="ck-by">Produto fornecido e entregue por ' + esc(cfg.brand) + '</p>' +
       '<div class="ck-qty"><button type="button" data-q="-1" data-i="' + i + '" aria-label="Diminuir quantidade"' + (x.q < 2 ? " disabled" : "") + '>' + I.less + '</button><output>' + x.q + '</output>' +
@@ -43,8 +43,8 @@ window.renderCheckout = function (S) {
       return;
     }
     var n = 0, t = 0; c.forEach(function (x) { n += x.q; t += P[x.id].price * x.q; });
-    box.innerHTML = '<div class="ck-grid"><div><section class="ck-card ck-items"><h1>Meu carrinho</h1>' + c.map(item).join("") + '</section>' +
-      '<section class="ck-card ck-ship"><h2>Calcular frete</h2><p class="ck-sub">Prazo de frete simulado a partir da expedição do pedido</p>' + shipHtml(n) + '</section></div>' +
+    box.innerHTML = '<div class="ck-grid"><div><section class="ck-card ck-items"><h1>Meu carrinho</h1><div class="ck-th" aria-hidden="true"><span>Produto</span><span>Valor</span><span>Quantidade</span></div>' + c.map(item).join("") + '</section>' +
+      '<section class="ck-card ck-ship"><h2>Calcular frete</h2><p class="ck-sub"><span class="ck-dt">*</span>Prazo de frete simulado a partir da expedição do pedido</p>' + shipHtml(n) + '</section></div>' +
       '<section class="ck-card"><h2>Resumo do pedido</h2><label class="ck-lab" for="cup">Cupom de desconto:</label>' +
       '<form class="ck-cup" id="cupf"><input id="cup" placeholder="Código" autocomplete="off" value="' + esc(coupon) + '"><button aria-label="Aplicar cupom">' + I.more + '</button></form><p class="ck-msg err" id="cupm" role="status" hidden></p>' +
       '<div class="ck-sum"><p class="ck-row"><span>Subtotal</span><b>' + brl(t) + '</b></p><p class="ck-row"><span>Frete</span><b>' + (ship ? "Grátis" : "Informe o CEP") + '</b></p>' +

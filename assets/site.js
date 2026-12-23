@@ -413,17 +413,18 @@
   }
   // dois símbolos do rodapé (texto + imagem por link), definidos no painel; vazios não aparecem
   function fillSymbols(cfg) {
-    var boxes = document.querySelectorAll(".foot-symbols"), i, n;
+    // o checkout tem símbolos próprios (csym1…); a loja usa sym1…
+    var boxes = document.querySelectorAll(".foot-symbols"), i, n, S = window.renderCheckout ? "csym" : "sym";
     for (i = 0; i < boxes.length; i++) {
       boxes[i].textContent = "";
       for (n = 1; n <= 2; n++) {
-        var text = (cfg["sym" + n + "Text"] || "").trim(), src = (cfg["sym" + n + "Img"] || "").trim(), link = (cfg["sym" + n + "Link"] || "").trim();
+        var text = (cfg[S + n + "Text"] || "").trim(), src = (cfg[S + n + "Img"] || "").trim(), link = (cfg[S + n + "Link"] || "").trim();
         if (!/^(https:\/\/|data:image\/)/i.test(src)) src = "";
         if (!text && !src) continue;
         var el = document.createElement(/^https:\/\//i.test(link) ? "a" : "div");
         el.className = "foot-symbol";
         ["M", "D"].forEach(function (d) {
-          var o = cfg["sym" + n + d] || {}, k = d.toLowerCase();
+          var o = cfg[S + n + d] || {}, k = d.toLowerCase();
           el.style.setProperty("--" + k + "h", (+o.h || 28) + "px");
           el.style.setProperty("--" + k + "x", (+o.x || 0) + "px");
           el.style.setProperty("--" + k + "y", (+o.y || 0) + "px");
