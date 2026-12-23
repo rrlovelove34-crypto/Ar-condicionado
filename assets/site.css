@@ -156,3 +156,8 @@ img[data-cfg="prodimg"]{height:auto !important;width:100% !important;object-fit:
 #cookie-modal .ck-opt{background:#fff;color:#222}
 #cookie-modal .ck-rej{background:#ff0536;color:#fff}
 #cookie-modal .ck-acc{background:#ff0536;color:#fff;border-radius:0 0 10px 0}
+
+/* selo de desconto ao lado do Frete Gratis */
+.flag-row{display:flex !important;align-items:center;gap:32px;height:auto !important}
+.flag-off{display:inline-flex;align-items:center;gap:9px;height:32px;padding:0 12px;box-sizing:border-box;background:#e52a2b;color:#fff;border-radius:4px;font-size:12px;font-weight:700;white-space:nowrap}
+.flag-off svg{width:15px;height:15px;overflow:visible}

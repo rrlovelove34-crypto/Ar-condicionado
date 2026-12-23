@@ -86,6 +86,7 @@
     tagColumns();
     wireGallery();
     addVoltage();
+    addDiscountFlag();
     wireDisclosures();
     mountFrete();
     fixFooter();
@@ -327,6 +328,25 @@
     if (im.complete && im.naturalWidth === 0 && im.getAttribute("src") && im.getAttribute("src").indexOf("placeholder-prod") < 0) {
       im.removeAttribute("srcset"); im.src = ph;
     }
+  }
+
+  // selo "X% OFF": desconto real do Pix (preço à vista x total parcelado); sem desconto, sem selo
+  function addDiscountFlag() {
+    if (!isProductPage()) return;
+    var code = document.querySelector('[class*="product-info"] .content .code, .content .code');
+    var pid = (location.pathname.match(/(\d+)(?:\.html)?$/) || [])[1];
+    if (code && !code.textContent.trim() && pid) code.textContent = " " + pid + " ";
+    var ship = document.querySelector('[class*="container--flag-free-shipping"]');
+    if (!ship || document.querySelector(".flag-off")) return;
+    function money(sel) { var e = document.querySelector(sel); var m = e && e.textContent.match(/[\d.]+,\d{2}/); return m ? parseFloat(m[0].replace(/\./g, "").replace(",", ".")) : 0; }
+    var pix = money('[class*="x-spotPriceValue"]'), total = money('[class*="x-installmentsTotalValue"]');
+    var off = pix && total ? Math.round((1 - pix / total) * 100) : 0;
+    if (off < 1) return;
+    var b = document.createElement("div");
+    b.className = "flag-off";
+    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.6 2 3.2-.4 1.2 3 3 1.2-.4 3.2L23.500 12l-1.900 2.600.4 3.200-3 1.200-1.200 3-3.200-.4L12 23.500l-2.600-1.900-3.200.4-1.200-3-3-1.200.4-3.200L.5 12l1.900-2.600L2 6.200 5 5l1.200-3 3.200.4z"/><path d="M8.500 15.500l7-7"/><circle cx="8.800" cy="8.800" r=".9"/><circle cx="15.200" cy="15.200" r=".9"/></svg><span>' + off + '% OFF</span>';
+    ship.parentNode.classList.add("flag-row");
+    ship.parentNode.appendChild(b);
   }
 
   // acordeão: Descrição e Informações Técnicas começam recolhidas e abrem ao clicar
