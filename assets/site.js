@@ -11,6 +11,7 @@
     footerAddress: "Rua Exemplo, 123 - Centro",
     footerCep: "CEP 00000-000 — Cidade / UF",
     favicon: "", metaDescription: "",
+    sym1Text: "", sym1Img: "", sym1Link: "", sym2Text: "", sym2Img: "", sym2Link: "",
     logoM: { w: 150, x: 0, y: 0 }, logoD: { w: 114, x: 0, y: 0 },
     products: {}
   };
@@ -152,6 +153,7 @@
     footerExtras(cfg);
     hideFooterSections();
     buildCustomFooter(cfg);
+    fillSymbols(cfg);
     addVoltageFilter();
     wireFilters();
     mobilePaginate();
@@ -311,9 +313,27 @@
       '<div class="mf-sec mf-links">' + FOOT_LINKS.map(function (l) { return '<a href="#">' + l + '</a>'; }).join("") + '</div>' +
       '<div class="mf-gray"><h4>FORMAS DE PAGAMENTO</h4>' +
         '<div class="mf-pay">' + FOOT_PAY.map(function (u) { return '<img src="' + u + '" alt="" loading="lazy"/>'; }).join("") + '</div>' +
-        '<div class="mf-powered"><span>POWERED BY<br><b>VTEX</b></span><span>CREATED BY<br><b>Commerce</b></span></div></div>';
+        '<div class="foot-symbols"></div></div>';
     document.body.appendChild(el);
     updateCustomFooter(cfg);
+  }
+  // dois símbolos do rodapé (texto + imagem por link), definidos no painel; vazios não aparecem
+  function fillSymbols(cfg) {
+    var boxes = document.querySelectorAll(".foot-symbols"), i, n;
+    for (i = 0; i < boxes.length; i++) {
+      boxes[i].textContent = "";
+      for (n = 1; n <= 2; n++) {
+        var text = (cfg["sym" + n + "Text"] || "").trim(), src = (cfg["sym" + n + "Img"] || "").trim(), link = (cfg["sym" + n + "Link"] || "").trim();
+        if (!/^(https:\/\/|data:image\/)/i.test(src)) src = "";
+        if (!text && !src) continue;
+        var el = document.createElement(/^https:\/\//i.test(link) ? "a" : "div");
+        el.className = "foot-symbol";
+        if (el.tagName === "A") { el.href = link; el.target = "_blank"; el.rel = "noopener"; }
+        if (text) { var t = document.createElement("span"); t.textContent = text; el.appendChild(t); }
+        if (src) { var im = document.createElement("img"); im.src = src; im.alt = text || "Símbolo"; im.onerror = function () { this.remove(); }; el.appendChild(im); }
+        boxes[i].appendChild(el);
+      }
+    }
   }
   function updateCustomFooter(cfg) {
     var el = document.getElementById("m-footer-custom"); if (!el) return;

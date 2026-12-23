@@ -110,6 +110,8 @@
     .pgrid{grid-template-columns:1fr}
   }
   .card .row{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.card+.card{margin-top:16px}
+  .syms{display:grid;grid-template-columns:1fr 1fr;gap:20px}.syms h3{font-size:13.5px;margin:0 0 8px}@media(max-width:600px){.syms{grid-template-columns:1fr}}
+  .symprev{background:#ccc;border-radius:10px;min-height:76px;padding:12px;display:flex;flex-direction:column;gap:8px;justify-content:center;font-size:12px;color:#444}.symprev span{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}.symprev img{height:28px;max-width:120px;object-fit:contain;align-self:flex-start}
   .seg{display:inline-flex;border:1px solid var(--ln);border-radius:10px;overflow:hidden;margin-bottom:12px}
   .seg button{border:0;background:#fff;padding:9px 16px;font-weight:600;cursor:pointer}.seg button.on{background:var(--ac);color:#fff}
   .pvbox{border:1px solid var(--ln);border-radius:12px;overflow:hidden;background:#f4f4f4;margin:0 auto;position:relative}
@@ -234,6 +236,22 @@
           <label>CEP / Cidade</label>
           <input type="text" id="footerCep" placeholder="CEP 00000-000 — Cidade / UF"/>
         </div>
+        <div class="card">
+          <h2>Símbolos do rodapé</h2>
+          <p class="sub">Aparecem na faixa cinza, abaixo das formas de pagamento. Sem link nem texto, o espaço some.</p>
+          <div class="syms">
+          <div><h3>Esquerda</h3>
+            <div class="symprev" id="symPrev1"></div>
+            <label for="sym1Img">Link do SVG ou imagem</label><input type="text" id="sym1Img" placeholder="https://…/logo.svg"/>
+            <label for="sym1Text">Texto acima (opcional)</label><input type="text" id="sym1Text" maxlength="30" placeholder="Ex.: Desenvolvido por"/>
+            <label for="sym1Link">Abrir ao clicar (opcional)</label><input type="text" id="sym1Link" placeholder="https://…"/></div>
+          <div><h3>Direita</h3>
+            <div class="symprev" id="symPrev2"></div>
+            <label for="sym2Img">Link do SVG ou imagem</label><input type="text" id="sym2Img" placeholder="https://…/logo.svg"/>
+            <label for="sym2Text">Texto acima (opcional)</label><input type="text" id="sym2Text" maxlength="30" placeholder="Ex.: Desenvolvido por"/>
+            <label for="sym2Link">Abrir ao clicar (opcional)</label><input type="text" id="sym2Link" placeholder="https://…"/></div>
+          </div>
+        </div>
       </section>
 
       <!-- PRODUTOS -->
@@ -277,7 +295,7 @@
     footerSocial:"REDES SOCIAIS",footerInfo2:"Acompanhe nossas promoções e novidades",
     footerInfo3:"Razão Social — CNPJ 00.000.000/0001-00",
     footerAddress:"Rua Exemplo, 123 - Centro",footerCep:"CEP 00000-000 — Cidade / UF",
-    favicon:"",metaDescription:"",logoM:{w:150,x:0,y:0},logoD:{w:114,x:0,y:0},products:{}};
+    favicon:"",metaDescription:"",sym1Text:"",sym1Img:"",sym1Link:"",sym2Text:"",sym2Img:"",sym2Link:"",logoM:{w:150,x:0,y:0},logoD:{w:114,x:0,y:0},products:{}};
   var cfg={}, products=[], dirty=false;
   var $=function(s){return document.querySelector(s);};
   // reduz a foto antes de guardar (o navegador só guarda cerca de 5 MB)
@@ -315,14 +333,14 @@
   $("#hamb").onclick=function(){$("#side").classList.toggle("open");};
 
   // ---- form ----
-  var ids=["brand","titleSuffix","logo","favicon","metaDescription","footerEmail","footerSocial","footerInfo2","footerInfo3","footerAddress","footerCep"];
+  var ids=["brand","titleSuffix","logo","favicon","metaDescription","footerEmail","footerSocial","footerInfo2","footerInfo3","footerAddress","footerCep","sym1Text","sym1Img","sym1Link","sym2Text","sym2Img","sym2Link"];
   function fillForm(){ids.forEach(function(k){var el=$("#"+k);if(el)el.value=/^data:/.test(cfg[k]||"")?"":cfg[k]||"";});sync();}
   function readForm(){ids.forEach(function(k){var el=$("#"+k);if(el&&!((k==="logo"||k==="favicon")&&!el.value&&/^data:/.test(cfg[k]||"")))cfg[k]=el.value;});}
   function sync(){
     $("#miniBrand").textContent=cfg.brand||"SUA MARCA";
     $("#miniLogo").src=cfg.logo||LPH;
     $("#logoPrev").src=cfg.logo||LPH;
-    syncLogo();
+    syncLogo();[1,2].forEach(symPrev);
     var fp=$("#favPrev"); if(fp) fp.src=cfg.favicon||LPH;
     $("#titlePrev").textContent=(cfg.brand||"SUA MARCA")+(cfg.titleSuffix?" - "+cfg.titleSuffix:"");
   }
@@ -331,6 +349,14 @@
   $("#logoFile").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;readImg(f,600,function(d){cfg.logo=d;$("#logo").value="";sync();setDirty(true);toast("Logo carregado");});});
   $("#favicon").addEventListener("input",function(){cfg.favicon=this.value;sync();});
   $("#faviconFile").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;readImg(f,128,function(d){cfg.favicon=d;$("#favicon").value="";sync();setDirty(true);toast("Ícone carregado");});});
+
+  // ---- símbolos do rodapé ----
+  function symPrev(n){var b=$("#symPrev"+n),t=$("#sym"+n+"Text").value.trim(),u=$("#sym"+n+"Img").value.trim();b.textContent="";
+    if(t){var s=document.createElement("span");s.textContent=t;b.appendChild(s);}
+    if(/^https:\/\//i.test(u)){var i=document.createElement("img");i.alt="";i.onerror=function(){this.replaceWith("Este link não abriu como imagem.");};i.src=u;b.appendChild(i);}
+    else if(u)b.append("Use um link que comece com https://");
+    else if(!t)b.append("Vazio: não aparece no site");}
+  [1,2].forEach(function(n){["Text","Img"].forEach(function(k){$("#sym"+n+k).addEventListener("input",function(){symPrev(n);});});});
 
   // ---- logo: tamanho e posição com prévia ao vivo ----
   var dev="M",LW={M:375,D:1280},LH={M:260,D:300};

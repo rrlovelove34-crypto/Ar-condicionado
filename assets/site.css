@@ -130,9 +130,6 @@ img[data-cfg="prodimg"]{height:auto !important;width:100% !important;object-fit:
   #m-footer-custom .mf-gray{background:#cccccc;padding:26px 20px 32px}
   #m-footer-custom .mf-pay{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:300px;margin:0 auto}
   #m-footer-custom .mf-pay img{width:46px;height:30px;object-fit:contain}
-  #m-footer-custom .mf-powered{display:flex;justify-content:center;gap:44px;margin-top:26px;color:#8f8f8f;font-size:11px;font-weight:700;letter-spacing:.05em;line-height:1.7}
-  #m-footer-custom .mf-powered b{font-size:15px;color:#e5345a}
-  #m-footer-custom .mf-powered span:last-child b{color:#bdbdbd}
 }
 
 /* ===== Cadeadinho de privacidade + consentimento de cookies ===== */
@@ -206,3 +203,10 @@ img.vtex-store-components-3-x-logoImage[data-cfg="logo"]{width:var(--ld-w,114px)
 /* redes sociais: icones brancos, com sombra leve para aparecerem no fundo claro */
 #m-footer-custom .mf-icons a{color:#fff}
 #m-footer-custom .mf-icons svg{width:24px;height:24px;filter:drop-shadow(0 0 1px rgba(0,0,0,.45))}
+
+/* simbolos do rodape definidos no painel */
+.foot-symbols{display:flex;justify-content:center;align-items:flex-start;gap:40px;width:100%}
+.foot-symbols:empty{display:none}
+#m-footer-custom .foot-symbols{margin-top:26px}
+.foot-symbol{display:flex;flex-direction:column;gap:8px;align-items:flex-start;text-decoration:none;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#6b6b6b}
+.foot-symbol img{height:28px;width:auto;max-width:120px;object-fit:contain}
