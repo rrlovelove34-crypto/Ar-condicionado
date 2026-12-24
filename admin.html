@@ -290,6 +290,7 @@
           <div class="syms">
           <div><h3>Esquerda</h3>
             <label for="sym1Img">Link do SVG ou imagem</label><input type="text" id="sym1Img" placeholder="https://…/logo.svg"/><p class="symmsg" id="symMsg1"></p>
+            <label class="drop" for="sym1File" style="margin-top:4px">⬆︎ Enviar imagem do computador</label><input type="file" id="sym1File" accept="image/*" hidden/>
             <label for="sym1Text">Texto acima (opcional)</label><input type="text" id="sym1Text" maxlength="30" placeholder="Ex.: Desenvolvido por"/>
             <label for="sym1Link">Abrir ao clicar (opcional)</label><input type="text" id="sym1Link" placeholder="https://…"/>
             <label for="s1h">Tamanho <output id="o1h"></output></label><input type="range" id="s1h" min="12" max="140"/>
@@ -298,6 +299,7 @@
             <button type="button" class="btn sec sm" id="s1r" style="margin-top:12px">Voltar ao padrão</button></div>
           <div><h3>Direita</h3>
             <label for="sym2Img">Link do SVG ou imagem</label><input type="text" id="sym2Img" placeholder="https://…/logo.svg"/><p class="symmsg" id="symMsg2"></p>
+            <label class="drop" for="sym2File" style="margin-top:4px">⬆︎ Enviar imagem do computador</label><input type="file" id="sym2File" accept="image/*" hidden/>
             <label for="sym2Text">Texto acima (opcional)</label><input type="text" id="sym2Text" maxlength="30" placeholder="Ex.: Desenvolvido por"/>
             <label for="sym2Link">Abrir ao clicar (opcional)</label><input type="text" id="sym2Link" placeholder="https://…"/>
             <label for="s2h">Tamanho <output id="o2h"></output></label><input type="range" id="s2h" min="12" max="140"/>
@@ -318,6 +320,7 @@
           <div class="syms">
           <div><h3>Esquerda</h3>
             <label for="csym1Img">Link do SVG ou imagem</label><input type="text" id="csym1Img" placeholder="https://…/logo.svg"/><p class="symmsg" id="csymMsg1"></p>
+            <label class="drop" for="csym1File" style="margin-top:4px">⬆︎ Enviar imagem do computador</label><input type="file" id="csym1File" accept="image/*" hidden/>
             <label for="csym1Text">Texto acima (opcional)</label><input type="text" id="csym1Text" maxlength="30" placeholder="Ex.: Desenvolvido por"/>
             <label for="csym1Link">Abrir ao clicar (opcional)</label><input type="text" id="csym1Link" placeholder="https://…"/>
             <label for="c1h">Tamanho <output id="oc1h"></output></label><input type="range" id="c1h" min="12" max="140"/>
@@ -326,6 +329,7 @@
             <button type="button" class="btn sec sm" id="c1r" style="margin-top:12px">Voltar ao padrão</button></div>
           <div><h3>Direita</h3>
             <label for="csym2Img">Link do SVG ou imagem</label><input type="text" id="csym2Img" placeholder="https://…/logo.svg"/><p class="symmsg" id="csymMsg2"></p>
+            <label class="drop" for="csym2File" style="margin-top:4px">⬆︎ Enviar imagem do computador</label><input type="file" id="csym2File" accept="image/*" hidden/>
             <label for="csym2Text">Texto acima (opcional)</label><input type="text" id="csym2Text" maxlength="30" placeholder="Ex.: Desenvolvido por"/>
             <label for="csym2Link">Abrir ao clicar (opcional)</label><input type="text" id="csym2Link" placeholder="https://…"/>
             <label for="c2h">Tamanho <output id="oc2h"></output></label><input type="range" id="c2h" min="12" max="140"/>
@@ -427,7 +431,7 @@
   // ---- form ----
   var ids=["whatsapp","brand","titleSuffix","logo","favicon","metaDescription","footerEmail","footerSocial","footerInfo2","footerInfo3","footerAddress","footerCep","sym1Text","sym1Img","sym1Link","sym2Text","sym2Img","sym2Link","csym1Text","csym1Img","csym1Link","csym2Text","csym2Img","csym2Link"];
   function fillForm(){ids.forEach(function(k){var el=$("#"+k);if(el)el.value=/^data:/.test(cfg[k]||"")?"":cfg[k]||"";});sync();}
-  function readForm(){ids.forEach(function(k){var el=$("#"+k);if(el&&!((k==="logo"||k==="favicon")&&!el.value&&/^data:/.test(cfg[k]||"")))cfg[k]=el.value;});}
+  function readForm(){ids.forEach(function(k){var el=$("#"+k);if(el&&!(!el.value&&/^data:/.test(cfg[k]||"")))cfg[k]=el.value;});}
   function sync(){
     $("#miniBrand").textContent=cfg.brand||"SUA MARCA";
     $("#miniLogo").src=cfg.logo||LPH;
@@ -446,12 +450,12 @@
   var sdev="M",ffocus="",fk=1,fgray=0;
   function fo(){var k="foot"+sdev;cfg[k]=Object.assign({},DEFAULTS[k],cfg[k]);return cfg[k];}
   function so(n){var k="sym"+n+sdev;if(!cfg[k])cfg[k]=clone(DEFAULTS[k]);return cfg[k];}
-  function postF(){var f=$("#pf");if(!f.src)return;var o={};[1,2].forEach(function(n){["Text","Img","Link"].forEach(function(k){o["sym"+n+k]=$("#sym"+n+k).value;});["M","D"].forEach(function(d){o["sym"+n+d]=cfg["sym"+n+d];});});o.footM=cfg.footM;o.footD=cfg.footD;
+  function postF(){var f=$("#pf");if(!f.src)return;var o={};[1,2].forEach(function(n){["Text","Img","Link"].forEach(function(k){o["sym"+n+k]=(k==="Img"&&!$("#sym"+n+k).value?(cfg["sym"+n+"Img"]||""):$("#sym"+n+k).value);});["M","D"].forEach(function(d){o["sym"+n+d]=cfg["sym"+n+d];});});o.footM=cfg.footM;o.footD=cfg.footD;
     f.contentWindow.postMessage({type:"foot-preview",cfg:o,focus:ffocus},location.origin);}
   function fitF(){var b=$("#pfbox"),w=b.parentNode.clientWidth-40;if(w<50)return;var W=sdev==="M"?375:1280,H=Math.min(900,Math.max(sdev==="M"?420:620,Math.ceil(fgray)+110)),k=Math.min(1,w/W),f=$("#pf");fk=k;
     f.style.width=W+"px";f.style.height=H+"px";f.style.transform="scale("+k+")";b.style.width=W*k+"px";b.style.height=H*k+"px";
     if(!f.getAttribute("src"))f.src="index.html?preview=1&foot=1";}
-  function syncSym(){if(!cfg.products)return;[1,2].forEach(function(n){var o=so(n);["h","x","y"].forEach(function(a){$("#s"+n+a).value=o[a];$("#o"+n+a).textContent=o[a]+" px";});});syncFoot();fitF();postF();}
+  function syncSym(){if(!cfg.products)return;[1,2].forEach(function(n){var o=so(n);["h","x","y"].forEach(function(a){$("#s"+n+a).value=o[a];$("#o"+n+a).textContent=o[a]+" px";});var mm=$("#symMsg"+n);if(mm&&/^data:/.test(cfg["sym"+n+"Img"]||""))mm.textContent="Imagem do computador carregada ✓";});syncFoot();fitF();postF();}
   // parte cinza e ícones: controles e alças de arrastar na prévia
   function syncFoot(){var o=fo();$("#fp").max=sdev==="M"?80:66;["t","b","p","s"].forEach(function(a){$("#f"+a).value=o[a];$("#of"+a).textContent=o[a]+" px";});}
   function setFoot(a,v){fo()[a]=v;ffocus=a==="s"?"social":"";syncFoot();postF();}
@@ -468,6 +472,7 @@
     ["h","x","y"].forEach(function(a){$("#s"+n+a).addEventListener("input",function(){so(n)[a]=+this.value;$("#o"+n+a).textContent=this.value+" px";postF();});});
     $("#s"+n+"r").onclick=function(){cfg["sym"+n+sdev]=clone(DEFAULTS["sym"+n+sdev]);syncSym();setDirty(true);};
     ["Text","Img","Link"].forEach(function(k){$("#sym"+n+k).addEventListener("input",postF);});
+    (function(n){var sf=$("#sym"+n+"File");if(sf)sf.addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;readImg(f,400,function(d){cfg["sym"+n+"Img"]=d;$("#sym"+n+"Img").value="";$("#symMsg"+n).textContent="Imagem do computador carregada ✓";postF();setDirty(true);toast("Imagem carregada");});});})(n);
     $("#sym"+n+"Img").addEventListener("input",function(){var u=this.value.trim(),m=$("#symMsg"+n),el=this;m.textContent="";if(!u)return;
       if(!/^https:\/\//i.test(u)){m.textContent="Use um link que comece com https://";return;}
       var i=new Image();i.onerror=function(){if(el.value.trim()===u)m.textContent="Este link não abriu como imagem.";};i.src=u;});});
@@ -479,16 +484,17 @@
   // ---- símbolos do rodapé do checkout (separados dos da loja) ----
   var cdev="M";
   function co(n){var k="csym"+n+cdev;if(!cfg[k])cfg[k]=clone(DEFAULTS[k]);return cfg[k];}
-  function postC(){var f=$("#pc");if(!f.src)return;var o={};[1,2].forEach(function(n){["Text","Img","Link"].forEach(function(k){o["csym"+n+k]=$("#csym"+n+k).value;});["M","D"].forEach(function(d){o["csym"+n+d]=cfg["csym"+n+d];});});
+  function postC(){var f=$("#pc");if(!f.src)return;var o={};[1,2].forEach(function(n){["Text","Img","Link"].forEach(function(k){o["csym"+n+k]=(k==="Img"&&!$("#csym"+n+k).value?(cfg["csym"+n+"Img"]||""):$("#csym"+n+k).value);});["M","D"].forEach(function(d){o["csym"+n+d]=cfg["csym"+n+d];});});
     f.contentWindow.postMessage({type:"foot-preview",cfg:o},location.origin);}
   function fitC(){var b=$("#pcbox"),w=b.parentNode.clientWidth-40;if(w<50)return;var W=cdev==="M"?375:1440,H=cdev==="M"?420:440,k=Math.min(1,w/W),f=$("#pc");
     f.style.width=W+"px";f.style.height=H+"px";f.style.transform="scale("+k+")";b.style.width=W*k+"px";b.style.height=H*k+"px";
     if(!f.getAttribute("src"))f.src="checkout.html?preview=1&foot=1";}
-  function syncC(){if(!cfg.products)return;[1,2].forEach(function(n){var o=co(n);["h","x","y"].forEach(function(a){$("#c"+n+a).value=o[a];$("#oc"+n+a).textContent=o[a]+" px";});});fitC();postC();}
+  function syncC(){if(!cfg.products)return;[1,2].forEach(function(n){var o=co(n);["h","x","y"].forEach(function(a){$("#c"+n+a).value=o[a];$("#oc"+n+a).textContent=o[a]+" px";});var mm=$("#csymMsg"+n);if(mm&&/^data:/.test(cfg["csym"+n+"Img"]||""))mm.textContent="Imagem do computador carregada ✓";});fitC();postC();}
   [1,2].forEach(function(n){
     ["h","x","y"].forEach(function(a){$("#c"+n+a).addEventListener("input",function(){co(n)[a]=+this.value;$("#oc"+n+a).textContent=this.value+" px";postC();});});
     $("#c"+n+"r").onclick=function(){cfg["csym"+n+cdev]=clone(DEFAULTS["csym"+n+cdev]);syncC();setDirty(true);};
     ["Text","Img","Link"].forEach(function(k){$("#csym"+n+k).addEventListener("input",postC);});
+    (function(n){var cf=$("#csym"+n+"File");if(cf)cf.addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;readImg(f,400,function(d){cfg["csym"+n+"Img"]=d;$("#csym"+n+"Img").value="";$("#csymMsg"+n).textContent="Imagem do computador carregada ✓";postC();setDirty(true);toast("Imagem carregada");});});})(n);
     $("#csym"+n+"Img").addEventListener("input",function(){var u=this.value.trim(),m=$("#csymMsg"+n),el=this;m.textContent="";if(!u)return;
       if(!/^https:\/\//i.test(u)){m.textContent="Use um link que comece com https://";return;}
       var i=new Image();i.onerror=function(){if(el.value.trim()===u)m.textContent="Este link não abriu como imagem.";};i.src=u;});});
