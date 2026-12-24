@@ -140,7 +140,7 @@
     <div class="brand"><span class="dot">⚙</span><div><b>Painel Admin</b><small>Loja</small></div></div>
     <nav class="nav" id="nav">
       <a data-tab="overview" class="on"><span class="ic">▣</span> Visão geral</a>
-      <a data-tab="loja"><span class="ic">◈</span> Loja &amp; logo</a>
+      <a data-tab="loja"><span class="ic">◈</span> Logo</a>
       <a data-tab="titulo"><span class="ic">⌂</span> Título da aba</a>
       <a data-tab="whats"><span class="ic">✆</span> WhatsApp</a>
       <a data-tab="rodape"><span class="ic">☰</span> Rodapé</a>
@@ -175,7 +175,7 @@
           <h2>Bem-vindo 👋</h2>
           <p class="sub">Configure a loja pelos atalhos abaixo. Nada vai ao ar até você clicar em <b>Publicar para todos</b>.</p>
           <div class="grid cols-3">
-            <button class="btn sec" data-go="loja">◈ Nome da loja e logo</button>
+            <button class="btn sec" data-go="loja">◈ Logo da loja</button>
             <button class="btn sec" data-go="produtos">▦ Gerenciar imagens</button>
             <button class="btn sec" data-go="dados">⇅ Publicar para todos</button>
           </div>
@@ -184,14 +184,6 @@
 
       <!-- LOJA & LOGO -->
       <section class="pane" data-pane="loja">
-        <div class="card hero-card" style="margin-bottom:16px">
-          <span class="chip">Aparece só no produto</span>
-          <h2>Nome da loja</h2>
-          <p class="sub">Esse nome aparece <b>somente na página do produto</b>, como “Vendido por”. É separado da frase do título da aba.</p>
-          <label>Nome da loja</label>
-          <input type="text" id="storeName" placeholder="Ex.: MinhaLoja"/>
-          <div class="field-hint">No produto vai aparecer: <span id="vendPrev" style="color:#0f766e;font-weight:600">Vendido por: …</span></div>
-        </div>
         <div class="card">
           <h2>Logo</h2>
           <p class="sub">Envie uma imagem ou cole o link. Vazio = sem logo no cabeçalho.</p>
@@ -383,7 +375,7 @@
 (function(){
   "use strict";
   var LS="siteConfig", PH="assets/placeholder-prod.svg", LPH="assets/placeholder-logo.svg";
-  var DEFAULTS={brand:"SUA MARCA",storeName:"",titleSuffix:"",logo:"",footerEmail:"contato@suamarca.com.br",
+  var DEFAULTS={brand:"SUA MARCA",titleSuffix:"",logo:"",footerEmail:"contato@suamarca.com.br",
     footerSocial:"REDES SOCIAIS",footerInfo2:"Acompanhe nossas promoções e novidades",
     footerInfo3:"Razão Social — CNPJ 00.000.000/0001-00",
     footerAddress:"Rua Exemplo, 123 - Centro",footerCep:"CEP 00000-000 — Cidade / UF",
@@ -421,7 +413,7 @@
   function start(){fillForm();loadProducts();setDirty(false);}
 
   // ---- nav ----
-  var titles={overview:"Visão geral",loja:"Loja & logo",titulo:"Título da aba",whats:"WhatsApp",rodape:"Rodapé",simbck:"Símbolos rodapé checkout",produtos:"Produtos",dados:"Publicar"};
+  var titles={overview:"Visão geral",loja:"Logo",titulo:"Título da aba",whats:"WhatsApp",rodape:"Rodapé",simbck:"Símbolos rodapé checkout",produtos:"Produtos",dados:"Publicar"};
   function go(tab){
     document.querySelectorAll("#nav a").forEach(function(a){a.classList.toggle("on",a.getAttribute("data-tab")===tab);});
     document.querySelectorAll("[data-pane]").forEach(function(s){s.classList.toggle("on",s.getAttribute("data-pane")===tab);});
@@ -433,7 +425,7 @@
   $("#hamb").onclick=function(){$("#side").classList.toggle("open");};
 
   // ---- form ----
-  var ids=["whatsapp","brand","storeName","titleSuffix","logo","favicon","metaDescription","footerEmail","footerSocial","footerInfo2","footerInfo3","footerAddress","footerCep","sym1Text","sym1Img","sym1Link","sym2Text","sym2Img","sym2Link","csym1Text","csym1Img","csym1Link","csym2Text","csym2Img","csym2Link"];
+  var ids=["whatsapp","brand","titleSuffix","logo","favicon","metaDescription","footerEmail","footerSocial","footerInfo2","footerInfo3","footerAddress","footerCep","sym1Text","sym1Img","sym1Link","sym2Text","sym2Img","sym2Link","csym1Text","csym1Img","csym1Link","csym2Text","csym2Img","csym2Link"];
   function fillForm(){ids.forEach(function(k){var el=$("#"+k);if(el)el.value=/^data:/.test(cfg[k]||"")?"":cfg[k]||"";});sync();}
   function readForm(){ids.forEach(function(k){var el=$("#"+k);if(el&&!((k==="logo"||k==="favicon")&&!el.value&&/^data:/.test(cfg[k]||"")))cfg[k]=el.value;});}
   function sync(){
@@ -443,9 +435,8 @@
     syncLogo();syncSym();syncC();
     var fp=$("#favPrev"); if(fp) fp.src=cfg.favicon||LPH;
     $("#titlePrev").textContent=(cfg.brand||"SUA MARCA")+(cfg.titleSuffix?" - "+cfg.titleSuffix:"");
-    var vp=$("#vendPrev"); if(vp) vp.textContent="Vendido por: "+((cfg.storeName||"").trim()||"…");
   }
-  ["brand","storeName","titleSuffix"].forEach(function(k){var e=$("#"+k);e&&e.addEventListener("input",function(){cfg[k]=this.value;sync();});});
+  ["brand","titleSuffix"].forEach(function(k){var e=$("#"+k);e&&e.addEventListener("input",function(){cfg[k]=this.value;sync();});});
   $("#logo").addEventListener("input",function(){cfg.logo=this.value;sync();});
   $("#logoFile").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;readImg(f,600,function(d){cfg.logo=d;$("#logo").value="";sync();setDirty(true);toast("Logo carregado");});});
   $("#favicon").addEventListener("input",function(){cfg.favicon=this.value;sync();});
