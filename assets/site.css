@@ -239,6 +239,10 @@ img.vtex-store-components-3-x-logoImage[data-cfg="logo"]{width:var(--ld-w,114px)
 .cart-toast b{font-weight:500;text-decoration:underline;margin-left:10px}
 .cart-toast.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
 
+/* "Vendido por: <loja>" na pagina do produto */
+.vendido-por{font:400 13px/1.45 Rubik,Arial,sans-serif;color:#6b6b6b;margin:6px 0 10px}
+.vendido-por b{color:#128a3e;font-weight:600}
+
 /* rodape do computador: espaco entre razao social, endereco e CEP (mesmo de antes) */
 @media (min-width:769px){
   .vtex-store-footer-2-x-footerLayout .foot-biz{display:block;margin:0 0 10px!important}

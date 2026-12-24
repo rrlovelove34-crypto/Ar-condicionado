@@ -71,6 +71,16 @@
   textarea{min-height:76px;line-height:1.5;resize:both;max-width:100%}
   .inp:focus,input:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 3px var(--ac-s)}
   .field-hint{font-size:12px;color:var(--mut);margin-top:5px}
+  /* --- visual novo / interativo --- */
+  .chip{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ac);background:var(--ac-s);padding:4px 10px;border-radius:999px;margin-bottom:10px}
+  .hero-card{border-left:3px solid var(--ac);background:linear-gradient(180deg,var(--ac-s),var(--panel) 55%)}
+  .card{transition:box-shadow .18s,border-color .18s,transform .18s}
+  .card:hover{border-color:#cbd5e1;box-shadow:0 6px 20px rgba(15,23,42,.08)}
+  .nav a{transition:background .15s,color .15s,border-color .15s}
+  .btn{transition:transform .12s,filter .15s,box-shadow .15s}
+  .btn:active{transform:translateY(1px)}
+  .seg button{transition:.15s}
+  input,textarea,.drop{transition:.15s}
   .uploader{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
   .drop{border:1.5px dashed var(--ln);border-radius:12px;padding:10px 14px;font-size:13px;color:var(--mut);cursor:pointer}
   .drop:hover{border-color:var(--ac);color:var(--ac)}
@@ -130,7 +140,8 @@
     <div class="brand"><span class="dot">⚙</span><div><b>Painel Admin</b><small>Loja</small></div></div>
     <nav class="nav" id="nav">
       <a data-tab="overview" class="on"><span class="ic">▣</span> Visão geral</a>
-      <a data-tab="marca"><span class="ic">◈</span> Marca</a>
+      <a data-tab="loja"><span class="ic">◈</span> Loja &amp; logo</a>
+      <a data-tab="titulo"><span class="ic">⌂</span> Título da aba</a>
       <a data-tab="whats"><span class="ic">✆</span> WhatsApp</a>
       <a data-tab="rodape"><span class="ic">☰</span> Rodapé</a>
       <a data-tab="simbck"><span class="ic">◇</span> Símbolos rodapé checkout</a>
@@ -138,7 +149,7 @@
       <a href="vendedor.html" target="_blank" rel="noopener" data-ext><span class="ic">✆</span> Painel do vendedor ↗</a>
       <a data-tab="dados"><span class="ic">⇅</span> Publicar</a>
     </nav>
-    <div class="foot"><button type="button" id="sair" style="width:100%;margin-bottom:10px;background:transparent;border:1px solid #334155;color:#cbd5e1;padding:8px;border-radius:8px;cursor:pointer">Sair</button>Alterações salvas neste navegador.<br>Publique via config.json.</div>
+    <div class="foot"><button type="button" id="sair" style="width:100%;margin-bottom:10px;background:transparent;border:1px solid #334155;color:#cbd5e1;padding:8px;border-radius:8px;cursor:pointer">Sair</button>Alterações ficam salvas neste navegador.<br>Clique em <b>Publicar</b> para todos verem.</div>
   </aside>
 
   <!-- MAIN -->
@@ -162,29 +173,28 @@
         </div>
         <div class="card">
           <h2>Bem-vindo 👋</h2>
-          <p class="sub">Configure a loja pelos atalhos abaixo. Nada é publicado até você exportar o config.json.</p>
+          <p class="sub">Configure a loja pelos atalhos abaixo. Nada vai ao ar até você clicar em <b>Publicar para todos</b>.</p>
           <div class="grid cols-3">
-            <button class="btn sec" data-go="marca">◈ Definir marca e logo</button>
+            <button class="btn sec" data-go="loja">◈ Nome da loja e logo</button>
             <button class="btn sec" data-go="produtos">▦ Gerenciar imagens</button>
-            <button class="btn sec" data-go="dados">⇅ Publicar config.json</button>
+            <button class="btn sec" data-go="dados">⇅ Publicar para todos</button>
           </div>
         </div>
       </section>
 
-      <!-- MARCA -->
-      <section class="pane" data-pane="marca">
-        <div class="card" style="margin-bottom:16px">
-          <h2>Identidade da marca</h2>
-          <p class="sub">Usado no logo, no título da aba e em “vendido por”.</p>
-          <label>Nome da marca</label>
-          <input type="text" id="brand" placeholder="Ex.: ClimaFrio Ar-Condicionado"/>
-          <label>Complemento do título da aba (opcional)</label>
-          <input type="text" id="titleSuffix" placeholder="Ex.: Ar Condicionado e Climatização"/>
-          <div class="field-hint">Título da aba: <span id="titlePrev" style="color:#334155"></span></div>
+      <!-- LOJA & LOGO -->
+      <section class="pane" data-pane="loja">
+        <div class="card hero-card" style="margin-bottom:16px">
+          <span class="chip">Aparece só no produto</span>
+          <h2>Nome da loja</h2>
+          <p class="sub">Esse nome aparece <b>somente na página do produto</b>, como “Vendido por”. É separado da frase do título da aba.</p>
+          <label>Nome da loja</label>
+          <input type="text" id="storeName" placeholder="Ex.: MinhaLoja"/>
+          <div class="field-hint">No produto vai aparecer: <span id="vendPrev" style="color:#0f766e;font-weight:600">Vendido por: …</span></div>
         </div>
         <div class="card">
           <h2>Logo</h2>
-          <p class="sub">Envie uma imagem ou cole o link. Vazio = placeholder.</p>
+          <p class="sub">Envie uma imagem ou cole o link. Vazio = sem logo no cabeçalho.</p>
           <div class="uploader">
             <img class="prev" id="logoPrev" alt="logo"/>
             <div style="flex:1;min-width:240px">
@@ -205,6 +215,20 @@
           <label for="lgX">Posição horizontal <output id="oX"></output></label><input type="range" id="lgX" min="-120" max="120"/>
           <label for="lgY">Posição vertical <output id="oY"></output></label><input type="range" id="lgY" min="-30" max="30"/>
           <button type="button" class="btn sec sm" id="lgReset" style="margin-top:14px">Voltar ao centro e tamanho padrão</button>
+        </div>
+      </section>
+
+      <!-- TÍTULO DA ABA (favicon) -->
+      <section class="pane" data-pane="titulo">
+        <div class="card hero-card" style="margin-bottom:16px">
+          <span class="chip">Aba do navegador</span>
+          <h2>Frase do título</h2>
+          <p class="sub">É a frase que fica lá em cima, na <b>aba do navegador</b>, ao lado do favicon. Totalmente separada do nome da loja.</p>
+          <label>Frase do título</label>
+          <input type="text" id="brand" placeholder="Ex.: Ar Condicionado Split, Inverter e Portátil"/>
+          <label>Complemento do título (opcional)</label>
+          <input type="text" id="titleSuffix" placeholder="Ex.: Ar Condicionado e Climatização"/>
+          <div class="field-hint">Vai aparecer na aba: <span id="titlePrev" style="color:#334155;font-weight:600"></span></div>
         </div>
         <div class="card" style="margin-bottom:16px">
           <h2>Ícone da aba (favicon)</h2>
@@ -359,7 +383,7 @@
 (function(){
   "use strict";
   var LS="siteConfig", PH="assets/placeholder-prod.svg", LPH="assets/placeholder-logo.svg";
-  var DEFAULTS={brand:"SUA MARCA",titleSuffix:"",logo:"",footerEmail:"contato@suamarca.com.br",
+  var DEFAULTS={brand:"SUA MARCA",storeName:"",titleSuffix:"",logo:"",footerEmail:"contato@suamarca.com.br",
     footerSocial:"REDES SOCIAIS",footerInfo2:"Acompanhe nossas promoções e novidades",
     footerInfo3:"Razão Social — CNPJ 00.000.000/0001-00",
     footerAddress:"Rua Exemplo, 123 - Centro",footerCep:"CEP 00000-000 — Cidade / UF",
@@ -397,19 +421,19 @@
   function start(){fillForm();loadProducts();setDirty(false);}
 
   // ---- nav ----
-  var titles={overview:"Visão geral",marca:"Marca",whats:"WhatsApp",rodape:"Rodapé",simbck:"Símbolos rodapé checkout",produtos:"Produtos",dados:"Publicar"};
+  var titles={overview:"Visão geral",loja:"Loja & logo",titulo:"Título da aba",whats:"WhatsApp",rodape:"Rodapé",simbck:"Símbolos rodapé checkout",produtos:"Produtos",dados:"Publicar"};
   function go(tab){
     document.querySelectorAll("#nav a").forEach(function(a){a.classList.toggle("on",a.getAttribute("data-tab")===tab);});
     document.querySelectorAll("[data-pane]").forEach(function(s){s.classList.toggle("on",s.getAttribute("data-pane")===tab);});
     $("#title").textContent=titles[tab]||"";$("#side").classList.remove("open");
-    if(tab==="overview")stats();if(tab==="marca")syncLogo();if(tab==="rodape")syncSym();if(tab==="simbck")syncC();
+    if(tab==="overview")stats();if(tab==="loja")syncLogo();if(tab==="rodape")syncSym();if(tab==="simbck")syncC();
   }
   document.querySelectorAll("#nav a[data-tab]").forEach(function(a){a.onclick=function(e){e.preventDefault();go(a.getAttribute("data-tab"));};});
   document.querySelectorAll("[data-go]").forEach(function(b){b.onclick=function(){go(b.getAttribute("data-go"));};});
   $("#hamb").onclick=function(){$("#side").classList.toggle("open");};
 
   // ---- form ----
-  var ids=["whatsapp","brand","titleSuffix","logo","favicon","metaDescription","footerEmail","footerSocial","footerInfo2","footerInfo3","footerAddress","footerCep","sym1Text","sym1Img","sym1Link","sym2Text","sym2Img","sym2Link","csym1Text","csym1Img","csym1Link","csym2Text","csym2Img","csym2Link"];
+  var ids=["whatsapp","brand","storeName","titleSuffix","logo","favicon","metaDescription","footerEmail","footerSocial","footerInfo2","footerInfo3","footerAddress","footerCep","sym1Text","sym1Img","sym1Link","sym2Text","sym2Img","sym2Link","csym1Text","csym1Img","csym1Link","csym2Text","csym2Img","csym2Link"];
   function fillForm(){ids.forEach(function(k){var el=$("#"+k);if(el)el.value=/^data:/.test(cfg[k]||"")?"":cfg[k]||"";});sync();}
   function readForm(){ids.forEach(function(k){var el=$("#"+k);if(el&&!((k==="logo"||k==="favicon")&&!el.value&&/^data:/.test(cfg[k]||"")))cfg[k]=el.value;});}
   function sync(){
@@ -419,8 +443,9 @@
     syncLogo();syncSym();syncC();
     var fp=$("#favPrev"); if(fp) fp.src=cfg.favicon||LPH;
     $("#titlePrev").textContent=(cfg.brand||"SUA MARCA")+(cfg.titleSuffix?" - "+cfg.titleSuffix:"");
+    var vp=$("#vendPrev"); if(vp) vp.textContent="Vendido por: "+((cfg.storeName||"").trim()||"…");
   }
-  ["brand","titleSuffix"].forEach(function(k){var e=$("#"+k);e&&e.addEventListener("input",function(){cfg[k]=this.value;sync();});});
+  ["brand","storeName","titleSuffix"].forEach(function(k){var e=$("#"+k);e&&e.addEventListener("input",function(){cfg[k]=this.value;sync();});});
   $("#logo").addEventListener("input",function(){cfg.logo=this.value;sync();});
   $("#logoFile").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;readImg(f,600,function(d){cfg.logo=d;$("#logo").value="";sync();setDirty(true);toast("Logo carregado");});});
   $("#favicon").addEventListener("input",function(){cfg.favicon=this.value;sync();});

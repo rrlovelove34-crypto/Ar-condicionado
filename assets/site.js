@@ -4,7 +4,7 @@
   "use strict";
 
   var DEFAULTS = {
-    brand: "SUA MARCA", titleSuffix: "", logo: "",
+    brand: "SUA MARCA", storeName: "", titleSuffix: "", logo: "",
     footerEmail: "contato@suamarca.com.br", footerSocial: "REDES SOCIAIS",
     footerInfo2: "Acompanhe nossas promoções e novidades",
     footerInfo3: "Razão Social — CNPJ 00.000.000/0001-00",
@@ -191,6 +191,7 @@
     wireGallery();
     addVoltage();
     addDiscountFlag(cfg);
+    addVendidoPor(cfg);
     addSelos(cfg);
     wireDisclosures();
     mountFrete();
@@ -519,6 +520,21 @@
   }
 
   // selo "X% OFF": desconto real do Pix (preço à vista x total parcelado); sem desconto, sem selo
+  // "Vendido por: <nome da loja>" — só na página do produto
+  function addVendidoPor(cfg) {
+    if (!isProductPage()) return;
+    var nome = (cfg.storeName || "").trim();
+    if (!nome || document.querySelector(".vendido-por")) return;
+    var h = document.querySelector('[class*="productNameContainer"] h1, [class*="productName"] h1, h1');
+    if (!h) return;
+    var el = document.createElement("div");
+    el.className = "vendido-por";
+    var b = document.createElement("b");
+    b.textContent = nome;
+    el.appendChild(document.createTextNode("Vendido por: "));
+    el.appendChild(b);
+    h.parentNode.insertBefore(el, h.nextSibling);
+  }
   function addDiscountFlag(cfg) {
     if (!isProductPage()) return;
     var code = document.querySelector('[class*="product-info"] .content .code, .content .code');
