@@ -43,8 +43,17 @@
       st.setProperty("--" + d[0] + "-x", (+o.x || 0) + "px");
       st.setProperty("--" + d[0] + "-y", (+o.y || 0) + "px");
     });
-    var els = document.querySelectorAll('[data-cfg="logo"]'), src = cfg.logo || base + "placeholder-logo.svg";
-    for (i = 0; i < els.length; i++) if (els[i].getAttribute("src") !== src) els[i].src = src;
+    // logo do cabeçalho: com link = mostra a foto; sem link = não aparece nada (sem "SUA MARCA")
+    var els = document.querySelectorAll('[data-cfg="logo"]');
+    for (i = 0; i < els.length; i++) {
+      var lg = els[i];
+      if (cfg.logo) {
+        if (lg.getAttribute("src") !== cfg.logo) { lg.removeAttribute("srcset"); lg.src = cfg.logo; }
+        lg.style.display = "";
+      } else {
+        lg.removeAttribute("src"); lg.removeAttribute("srcset"); lg.style.display = "none";
+      }
+    }
   }
   if (PREVIEW) window.addEventListener("message", function (e) {
     if (e.origin === location.origin && e.source === window.parent && e.data && e.data.type === "logo-preview") applyLogo(e.data.cfg || {});
