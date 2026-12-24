@@ -254,8 +254,12 @@
     if (!f) return;
     var ref = document.querySelector('[data-cfg="footerInfo3"]');
     if (ref) ref.classList.add("foot-biz");
-    var rcs = ref ? getComputedStyle(ref) : null;
-    function matchStyle(el) { if (!rcs) return; el.style.fontSize = rcs.fontSize; el.style.fontWeight = rcs.fontWeight; el.style.color = rcs.color; el.style.lineHeight = rcs.lineHeight; }
+    // referência de tamanho e fonte: a linha "Segunda à Sexta..." do atendimento (mesmo padrão pedido)
+    var refLine = null, all = f.querySelectorAll("p,span,div"), j;
+    for (j = 0; j < all.length; j++) { if (all[j].children.length) continue; if (/Segunda.+Sexta/i.test(all[j].textContent || "")) { refLine = all[j]; break; } }
+    var rcs = getComputedStyle(refLine || ref || f);
+    function matchStyle(el) { if (!rcs) return; el.style.fontSize = rcs.fontSize; el.style.fontFamily = rcs.fontFamily; el.style.fontWeight = rcs.fontWeight; el.style.color = rcs.color; el.style.lineHeight = rcs.lineHeight; el.style.marginTop = rcs.marginTop; el.style.marginBottom = rcs.marginBottom; }
+    if (ref) matchStyle(ref);
     var els = f.querySelectorAll("p,span,div,a"), i;
     for (i = 0; i < els.length; i++) {
       var el = els[i]; if (el.children.length > 1) continue;
