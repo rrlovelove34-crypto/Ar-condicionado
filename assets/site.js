@@ -21,7 +21,7 @@
   try { var sc = document.currentScript && document.currentScript.src; if (sc) base = sc.replace(/[^/]*$/, ""); } catch (e) {}
   var root = base.replace(/assets\/$/, ""); // raiz relativa ('' ou '../')
 
-  function merge(a, b) { var o = {}, k; for (k in a) o[k] = a[k]; if (b) for (k in b) if (b[k] != null) o[k] = b[k];
+  function merge(a, b) { var o = {}, k; for (k in a) o[k] = a[k]; if (b) for (k in b) if (b[k] != null && b[k] !== "") o[k] = b[k];
     o.products = {}; if (a.products) for (k in a.products) o.products[k] = a.products[k];
     if (b && b.products) for (k in b.products) o.products[k] = b.products[k]; return o; }
   function localCfg() { try { return JSON.parse(localStorage.getItem("siteConfig") || "null"); } catch (e) { return null; } }
