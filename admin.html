@@ -338,10 +338,12 @@
       <section class="pane" data-pane="dados">
         <div class="card">
           <h2>Publicar para todos os visitantes</h2>
-          <p class="sub">Salvar aplica só neste navegador. Para o site público, exporte e suba o arquivo.</p>
-          <div class="note">Suba o arquivo exportado em <b>assets/config.json</b> via FTP. É o que todos os visitantes vão enxergar.</div>
+          <p class="sub"><b>Salvar</b> guarda só neste navegador (rascunho). <b>Publicar</b> envia para o banco e fica visível para <b>todos os visitantes na hora</b>, em qualquer navegador ou celular.</p>
+          <button class="btn" id="publicar" style="font-size:15px;padding:12px 18px">⬆︎ Publicar para todos os visitantes</button>
+          <p class="sub" id="pubmsg" style="margin-top:10px"></p>
+          <h3 style="margin:26px 0 10px;font-size:14px;color:var(--mut)">Avançado (opcional)</h3>
           <div class="grid cols-3">
-            <button class="btn" id="export">⬇︎ Exportar config.json</button>
+            <button class="btn sec" id="export">⬇︎ Exportar config.json</button>
             <button class="btn sec" id="import">⬆︎ Importar config.json</button>
             <button class="btn sec" id="reset">↺ Restaurar padrão</button>
           </div>
@@ -377,12 +379,20 @@
     $("#toasts").appendChild(t);setTimeout(function(){t.style.opacity="0";t.style.transition=".4s";setTimeout(function(){t.remove();},400);},2600);}
 
   // ---- load ----
+  var API=window.LOJA_API||{url:"https://rtrigmekfyfvtwemtsyg.supabase.co",key:"sb_publishable_1gmZCw_sTThUZHD4PcAM9Q_GkhcCfpo"};
+  function dbCfg(){return fetch(API.url+"/rest/v1/ar_config?select=cfg&id=eq.1",{headers:{apikey:API.key},cache:"no-cache"}).then(function(r){return r.ok?r.json():null;}).then(function(a){return a&&a[0]&&a[0].cfg?a[0].cfg:null;}).catch(function(){return null;});}
   function load(){
+    // base = o que está publicado no banco; por cima, o rascunho salvo neste navegador
     var l=null;try{l=JSON.parse(localStorage.getItem(LS)||"null");}catch(e){}
-    if(l){cfg=Object.assign(clone(DEFAULTS),l);cfg.products=l.products||{};start();}
-    else fetch("assets/config.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():null;})
-      .then(function(j){cfg=Object.assign(clone(DEFAULTS),j||{});cfg.products=(j&&j.products)||{};start();})
-      .catch(function(){cfg=clone(DEFAULTS);start();});
+    Promise.all([
+      fetch("assets/config.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}),
+      dbCfg()
+    ]).then(function(res){
+      var file=res[0]||{},db=res[1]||{};
+      cfg=Object.assign(clone(DEFAULTS),file,db,l||{});
+      cfg.products=Object.assign({},file.products||{},db.products||{},(l&&l.products)||{});
+      start();
+    });
   }
   function start(){fillForm();loadProducts();setDirty(false);}
 
@@ -534,6 +544,21 @@
   function setDirty(v){dirty=v;$("#dirty").classList.toggle("on",v);}
   document.addEventListener("input",function(e){if(e.target.closest(".content"))setDirty(true);});
   $("#save").onclick=function(){readForm();try{localStorage.setItem(LS,JSON.stringify(cfg));}catch(e){toast("Não salvou: fotos demais para o navegador. Use links nas imagens.");return;}setDirty(false);toast("Salvo neste navegador",true);};
+
+  // ---- publicar para todos (grava no banco; vale para todos os visitantes na hora) ----
+  $("#publicar").onclick=function(){
+    readForm();
+    var sb=window.PainelAuth&&window.PainelAuth.sb;
+    var m=$("#pubmsg");
+    if(!sb){m.textContent="Entre no painel para publicar.";return;}
+    var btn=this,old=btn.innerHTML;btn.disabled=true;btn.textContent="Publicando…";m.textContent="";
+    sb.from("ar_config").update({cfg:cfg,atualizado_em:new Date().toISOString()}).eq("id",1).select().then(function(r){
+      btn.disabled=false;btn.innerHTML=old;
+      if(r.error||!r.data||!r.data.length){m.textContent="Não consegui publicar. Confira se você entrou com o 2FA.";toast("Não publicou");return;}
+      try{localStorage.setItem(LS,JSON.stringify(cfg));}catch(e){}
+      setDirty(false);m.textContent="Publicado! Já está no ar para todos os visitantes.";toast("Publicado para todos!",true);
+    }).catch(function(){btn.disabled=false;btn.innerHTML=old;m.textContent="Falha de conexão ao publicar. Tente de novo.";});
+  };
 
   // ---- export / import / reset ----
   $("#export").onclick=function(){readForm();var b=new Blob([JSON.stringify(cfg,null,2)],{type:"application/json"});

@@ -676,14 +676,24 @@
   }
 
   // ---------- boot ----------
-  function run(fileCfg) {
-    var cfg = merge(merge(DEFAULTS, fileCfg), localCfg());
+  // ordem da configuração: padrão < config.json (arquivo) < banco (publicado) < navegador (rascunho local)
+  function run(fileCfg, dbCfg) {
+    var cfg = merge(merge(merge(DEFAULTS, fileCfg), dbCfg), localCfg());
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { apply(cfg); ready(); });
     else { apply(cfg); ready(); }
   }
   function ready() { if (PREVIEW) window.parent.postMessage({ type: "logo-preview-ready" }, location.origin); }
-  fetch(base + "config.json", { cache: "no-cache" })
-    .then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (j) { run(j); })
-    .catch(function () { run(null); });
+  // configuração publicada no banco (vale para todos os visitantes, sem precisar republicar o site)
+  var API = window.LOJA_API || { url: "https://rtrigmekfyfvtwemtsyg.supabase.co", key: "sb_publishable_1gmZCw_sTThUZHD4PcAM9Q_GkhcCfpo" };
+  function getDbCfg() {
+    if (PREVIEW) return Promise.resolve(null); // na prévia do painel, usa o rascunho local
+    return fetch(API.url + "/rest/v1/ar_config?select=cfg&id=eq.1", { headers: { apikey: API.key }, cache: "no-cache" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (a) { return a && a[0] && a[0].cfg ? a[0].cfg : null; })
+      .catch(function () { return null; });
+  }
+  Promise.all([
+    fetch(base + "config.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
+    getDbCfg()
+  ]).then(function (res) { run(res[0], res[1]); }).catch(function () { run(null, null); });
 })();
