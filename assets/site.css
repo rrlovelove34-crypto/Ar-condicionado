@@ -238,3 +238,8 @@ img.vtex-store-components-3-x-logoImage[data-cfg="logo"]{width:var(--ld-w,114px)
 .cart-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,90px);opacity:0;transition:.25s;z-index:8999;background:#3e3e3e;color:#fff;font:400 14px/20px Rubik,Arial,sans-serif;padding:14px 18px;border-radius:4px;text-decoration:none;white-space:nowrap;pointer-events:none}
 .cart-toast b{font-weight:500;text-decoration:underline;margin-left:10px}
 .cart-toast.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+
+/* rodape do computador: espaco entre razao social, endereco e CEP (mesmo de antes) */
+@media (min-width:769px){
+  .vtex-store-footer-2-x-footerLayout .foot-biz{display:block;margin:0 0 10px!important}
+}
