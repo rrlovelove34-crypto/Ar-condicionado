@@ -253,14 +253,15 @@
     var f = document.querySelector(".vtex-store-footer-2-x-footerLayout");
     if (!f) return;
     var ref = document.querySelector('[data-cfg="footerInfo3"]');
+    if (ref) ref.classList.add("foot-biz");
     var rcs = ref ? getComputedStyle(ref) : null;
     function matchStyle(el) { if (!rcs) return; el.style.fontSize = rcs.fontSize; el.style.fontWeight = rcs.fontWeight; el.style.color = rcs.color; el.style.lineHeight = rcs.lineHeight; }
     var els = f.querySelectorAll("p,span,div,a"), i;
     for (i = 0; i < els.length; i++) {
       var el = els[i]; if (el.children.length > 1) continue;
       var t = (el.textContent || "").trim(); if (!t || t.length > 90) continue;
-      if (/Anhanguera/i.test(t)) { el.textContent = cfg.footerAddress || t; matchStyle(el); }
-      else if (/^Cep\s/i.test(t) && /Goi/i.test(t)) { el.textContent = cfg.footerCep || t; matchStyle(el); }
+      if (/Anhanguera/i.test(t)) { el.textContent = cfg.footerAddress || t; matchStyle(el); el.classList.add("foot-biz"); }
+      else if (/^Cep\s/i.test(t) && /Goi/i.test(t)) { el.textContent = cfg.footerCep || t; matchStyle(el); el.classList.add("foot-biz"); }
     }
     // limpa "Fujioka" em qualquer nó de texto do rodapé
     try {
