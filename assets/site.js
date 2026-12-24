@@ -267,6 +267,8 @@
       var w = document.createTreeWalker(f, NodeFilter.SHOW_TEXT, null), tn;
       while ((tn = w.nextNode())) {
         if (!/fujioka/i.test(tn.nodeValue)) continue;
+        // campos definidos no painel (data-cfg): mostra exatamente como foi digitado, sem trocar nada
+        if (tn.parentElement && tn.parentElement.closest("[data-cfg]")) continue;
         var pt = tn.parentElement ? tn.parentElement.textContent : "";
         if (/REDES SOCIAIS/i.test(pt)) tn.nodeValue = tn.nodeValue.replace(/\s*fujioka/ig, "");
         else tn.nodeValue = tn.nodeValue.replace(/fujioka/ig, cfg.brand || "");
