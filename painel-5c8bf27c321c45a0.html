@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Painel Admin</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --panel:#fff; --ink:#0f172a; --mut:#64748b; --ln:#e5e7eb;
+    --ac:#4f46e5; --ac2:#6366f1; --ac-s:#eef2ff; --ok:#16a34a; --okbg:#dcfce7;
+    --warn:#b45309; --warnbg:#fef3c7; --rad:14px; --sb:248px;
+    --sh:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.1);
+    --sh2:0 10px 30px rgba(16,24,40,.12);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+  a{color:inherit}
+  .app{display:grid;grid-template-columns:var(--sb) 1fr;min-height:100vh}
+
+  /* Sidebar */
+  .side{background:#0b1220;color:#cbd5e1;padding:18px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+  .brand{display:flex;align-items:center;gap:10px;padding:6px 8px 16px;border-bottom:1px solid #1e293b;margin-bottom:10px}
+  .brand .dot{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--ac),var(--ac2));display:grid;place-items:center;color:#fff;font-weight:800}
+  .brand b{color:#fff;font-size:15px}
+  .brand small{display:block;color:#64748b;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+  .nav{display:flex;flex-direction:column;gap:2px}
+  .nav a{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;cursor:pointer;color:#94a3b8;font-weight:500;text-decoration:none;transition:.15s}
+  .nav a .ic{width:18px;text-align:center;opacity:.9}
+  .nav a:hover{background:#111b2e;color:#e2e8f0}
+  .nav a.on{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;box-shadow:var(--sh)}
+  .side .foot{margin-top:auto;font-size:11px;color:#475569;padding:10px 8px}
+
+  /* Topbar */
+  .main{display:flex;flex-direction:column;min-width:0}
+  .top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.85);backdrop-filter:blur(8px);border-bottom:1px solid var(--ln);padding:12px 24px;display:flex;align-items:center;gap:14px}
+  .top h1{font-size:16px;margin:0;font-weight:700}
+  .top .sp{flex:1}
+  .mini{display:flex;align-items:center;gap:9px;padding:5px 10px;border:1px solid var(--ln);border-radius:999px;background:#fff}
+  .mini img{width:24px;height:24px;object-fit:contain;border-radius:5px}
+  .mini b{font-size:13px}
+  .content{padding:24px;max-width:1180px;width:100%;margin:0 auto}
+  .hamb{display:none}
+
+  /* Buttons */
+  .btn{display:inline-flex;align-items:center;gap:7px;background:var(--ac);color:#fff;border:0;padding:10px 15px;border-radius:10px;cursor:pointer;font-size:13.5px;font-weight:600;transition:.15s;box-shadow:var(--sh)}
+  .btn:hover{filter:brightness(1.06);transform:translateY(-1px)}
+  .btn.sec{background:#fff;color:var(--ink);border:1px solid var(--ln);box-shadow:none}
+  .btn.sec:hover{background:#f8fafc}
+  .btn.ghost{background:transparent;color:var(--mut);box-shadow:none;border:1px solid transparent}
+  .btn.sm{padding:7px 11px;font-size:12.5px}
+  .dotdirty{width:8px;height:8px;border-radius:50%;background:#f59e0b;display:none}
+  .dotdirty.on{display:inline-block}
+
+  /* Panels & cards */
+  .pane{display:none;animation:fade .2s ease}
+  .pane.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .grid{display:grid;gap:16px}
+  .cols-3{grid-template-columns:repeat(3,1fr)}
+  .card{background:var(--panel);border:1px solid var(--ln);border-radius:var(--rad);padding:20px;box-shadow:var(--sh)}
+  .card h2{font-size:15px;margin:0 0 3px}
+  .card .sub{color:var(--mut);font-size:13px;margin:0 0 16px}
+  .stat{display:flex;flex-direction:column;gap:6px}
+  .stat .k{color:var(--mut);font-size:12.5px;font-weight:600}
+  .stat .v{font-size:28px;font-weight:800;letter-spacing:-.02em}
+  .stat .ic{width:38px;height:38px;border-radius:10px;background:var(--ac-s);color:var(--ac);display:grid;place-items:center;font-size:18px;margin-bottom:4px}
+
+  label{display:block;font-size:12.5px;font-weight:600;margin:14px 0 6px;color:#334155}
+  .inp,input[type=text],input[type=email],textarea{width:100%;padding:11px 13px;border:1px solid var(--ln);border-radius:10px;font-size:14px;background:#fff;transition:.15s;font-family:inherit}
+  textarea{min-height:76px;line-height:1.5;resize:both;max-width:100%}
+  .inp:focus,input:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 3px var(--ac-s)}
+  .field-hint{font-size:12px;color:var(--mut);margin-top:5px}
+  /* --- visual novo / interativo --- */
+  .chip{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ac);background:var(--ac-s);padding:4px 10px;border-radius:999px;margin-bottom:10px}
+  .hero-card{border-left:3px solid var(--ac);background:linear-gradient(180deg,var(--ac-s),var(--panel) 55%)}
+  .card{transition:box-shadow .18s,border-color .18s,transform .18s}
+  .card:hover{border-color:#cbd5e1;box-shadow:0 6px 20px rgba(15,23,42,.08)}
+  .nav a{transition:background .15s,color .15s,border-color .15s}
+  .btn{transition:transform .12s,filter .15s,box-shadow .15s}
+  .btn:active{transform:translateY(1px)}
+  .seg button{transition:.15s}
+  input,textarea,.drop{transition:.15s}
+  .uploader{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+  .drop{border:1.5px dashed var(--ln);border-radius:12px;padding:10px 14px;font-size:13px;color:var(--mut);cursor:pointer}
+  .drop:hover{border-color:var(--ac);color:var(--ac)}
+  .prev{width:88px;height:62px;object-fit:contain;border:1px solid var(--ln);border-radius:10px;background:repeating-conic-gradient(#f1f5f9 0 25%,#fff 0 50%) 50%/16px 16px}
+
+  /* Products */
+  .ptools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+  .ptools .search{flex:1;min-width:220px;position:relative}
+  .ptools .search input{padding-left:36px}
+  .ptools .search .mg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#94a3b8}
+  .pgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .pcard{border:1px solid var(--ln);border-radius:12px;padding:12px;display:flex;gap:12px;background:#fff;transition:.15s}
+  .pcard:hover{box-shadow:var(--sh);border-color:#d6d9e0}
+  .pcard img.ph{width:70px;height:70px;object-fit:contain;border:1px solid var(--ln);border-radius:9px;background:#fff;flex:none}
+  .pcard .meta{min-width:0;flex:1}
+  .pcard .nm{font-size:13px;font-weight:600;line-height:1.3;margin-bottom:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .pcard .id{font-size:11px;color:#94a3b8;margin-bottom:7px}
+  .pcard input[type=text]{padding:7px 9px;font-size:12.5px}
+  .pcard .acts{display:flex;gap:6px;margin-top:7px}
+  .badge{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;vertical-align:middle}
+  .badge.cdn{background:var(--ac-s);color:#3730a3}
+  .badge.own{background:var(--okbg);color:#166534}
+
+  .note{background:var(--warnbg);color:var(--warn);border:1px solid #fde68a;border-radius:10px;padding:11px 13px;font-size:12.5px;margin-bottom:16px}
+
+  /* toast */
+  .toasts{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:10px;z-index:60}
+  .toast{background:#0b1220;color:#fff;padding:12px 16px;border-radius:11px;box-shadow:var(--sh2);font-size:13px;display:flex;align-items:center;gap:9px;animation:pop .25s ease}
+  .toast.ok{background:#065f46}
+  @keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  @media(max-width:860px){
+    .app{grid-template-columns:1fr}
+    .side{position:fixed;left:0;top:0;width:var(--sb);z-index:50;transform:translateX(-100%);transition:.2s}
+    .side.open{transform:none}
+    .hamb{display:inline-grid}
+    .cols-3{grid-template-columns:1fr}
+    .pgrid{grid-template-columns:1fr}
+  }
+  .card .row{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.card+.card{margin-top:16px}
+  .syms{display:grid;grid-template-columns:1fr 1fr;gap:20px}.syms h3{font-size:13.5px;margin:0 0 8px}@media(max-width:600px){.syms{grid-template-columns:1fr}}
+  .symmsg{margin:4px 0 0;font-size:12px;color:#b91c1c}.symmsg:empty{display:none}.syms input[type=range]{width:100%;accent-color:var(--ac)}.syms output{float:right;color:var(--mut)}
+  .seg{display:inline-flex;border:1px solid var(--ln);border-radius:10px;overflow:hidden;margin-bottom:12px}
+  .seg button{border:0;background:#fff;padding:9px 16px;font-weight:600;cursor:pointer}.seg button.on{background:var(--ac);color:#fff}
+  .pvbox{border:1px solid var(--ln);border-radius:12px;overflow:hidden;background:#f4f4f4;margin:0 auto;position:relative}
+  .pvbox iframe{border:0;display:block;transform-origin:0 0;pointer-events:none}
+  .fh{position:absolute;left:0;right:0;height:22px;margin-top:-11px;cursor:ns-resize;touch-action:none;display:none;align-items:center;justify-content:center}.fh::before{content:"";position:absolute;left:0;right:0;top:10px;height:2px;background:var(--ac)}.fh i{position:relative;width:54px;height:12px;border-radius:6px;background:var(--ac);border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+  #logoCtl input[type=range]{width:100%;accent-color:var(--ac)}#logoCtl output{float:right;color:var(--mut)}
+  .pcard .two{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}.pcard .two label{margin:0;font-size:11px}
+  .pcard .dup{border-color:#dc2626 !important}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="side" id="side">
+    <div class="brand"><span class="dot">⚙</span><div><b>Painel Admin</b><small>Loja</small></div></div>
+    <nav class="nav" id="nav">
+      <a data-tab="overview" class="on"><span class="ic">▣</span> Visão geral</a>
+      <a data-tab="loja"><span class="ic">◈</span> Logo</a>
+      <a data-tab="titulo"><span class="ic">⌂</span> Título da aba</a>
+      <a data-tab="whats"><span class="ic">✆</span> WhatsApp</a>
+      <a data-tab="rodape"><span class="ic">☰</span> Rodapé</a>
+      <a data-tab="simbck"><span class="ic">◇</span> Símbolos rodapé checkout</a>
+      <a data-tab="produtos"><span class="ic">▦</span> Produtos</a>
+      <a href="vendedor.html" target="_blank" rel="noopener" data-ext><span class="ic">✆</span> Painel do vendedor ↗</a>
+      <a data-tab="dados"><span class="ic">⇅</span> Publicar</a>
+    </nav>
+    <div class="foot"><button type="button" id="sair" style="width:100%;margin-bottom:10px;background:transparent;border:1px solid #334155;color:#cbd5e1;padding:8px;border-radius:8px;cursor:pointer">Sair</button>Alterações ficam salvas neste navegador.<br>Clique em <b>Publicar</b> para todos verem.</div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="top">
+      <button class="btn ghost hamb" id="hamb">☰</button>
+      <h1 id="title">Visão geral</h1>
+      <span class="sp"></span>
+      <div class="mini"><img id="miniLogo" alt=""/><b id="miniBrand">SUA MARCA</b></div>
+      <a class="btn sec sm" href="index.html" target="_blank" rel="noopener">Ver site ↗</a>
+      <button class="btn" id="save"><span class="dotdirty" id="dirty"></span> Salvar</button>
+    </div>
+
+    <div class="content">
+      <!-- OVERVIEW -->
+      <section class="pane on" data-pane="overview">
+        <div class="grid cols-3" style="margin-bottom:16px">
+          <div class="card stat"><div class="ic">▦</div><span class="k">Produtos no catálogo</span><span class="v" id="stProd">—</span></div>
+          <div class="card stat"><div class="ic">◈</div><span class="k">Imagens personalizadas</span><span class="v" id="stOwn">—</span></div>
+          <div class="card stat"><div class="ic">✓</div><span class="k">Campos do rodapé</span><span class="v" id="stFoot">4</span></div>
+        </div>
+        <div class="card">
+          <h2>Bem-vindo 👋</h2>
+          <p class="sub">Configure a loja pelos atalhos abaixo. Nada vai ao ar até você clicar em <b>Publicar para todos</b>.</p>
+          <div class="grid cols-3">
+            <button class="btn sec" data-go="loja">◈ Logo da loja</button>
+            <button class="btn sec" data-go="produtos">▦ Gerenciar imagens</button>
+            <button class="btn sec" data-go="dados">⇅ Publicar para todos</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- LOJA & LOGO -->
+      <section class="pane" data-pane="loja">
+        <div class="card">
+          <h2>Logo</h2>
+          <p class="sub">Envie uma imagem ou cole o link. Vazio = sem logo no cabeçalho.</p>
+          <div class="uploader">
+            <img class="prev" id="logoPrev" alt="logo"/>
+            <div style="flex:1;min-width:240px">
+              <label>Link da imagem</label>
+              <input type="text" id="logo" placeholder="https://…"/>
+              <label>…ou enviar arquivo</label>
+              <label class="drop" for="logoFile">⬆︎ Escolher arquivo de imagem</label>
+              <input type="file" id="logoFile" accept="image/*" hidden/>
+            </div>
+          </div>
+        </div>
+        <div class="card" id="logoCtl">
+          <h2>Tamanho e posição do logo</h2>
+          <p class="sub">A prévia é o próprio site e muda na hora. Só vale no site depois de Salvar.</p>
+          <div class="seg"><button type="button" data-dev="M" class="on">Celular</button><button type="button" data-dev="D">Computador</button></div>
+          <div class="pvbox" id="pvbox"><iframe id="pv" title="Prévia do site" src="index.html?preview=1" scrolling="no" tabindex="-1"></iframe></div>
+          <label for="lgW">Tamanho <output id="oW"></output></label><input type="range" id="lgW" min="50" max="260"/>
+          <label for="lgX">Posição horizontal <output id="oX"></output></label><input type="range" id="lgX" min="-120" max="120"/>
+          <label for="lgY">Posição vertical <output id="oY"></output></label><input type="range" id="lgY" min="-30" max="30"/>
+          <button type="button" class="btn sec sm" id="lgReset" style="margin-top:14px">Voltar ao centro e tamanho padrão</button>
+        </div>
+      </section>
+
+      <!-- TÍTULO DA ABA (favicon) -->
+      <section class="pane" data-pane="titulo">
+        <div class="card hero-card" style="margin-bottom:16px">
+          <span class="chip">Aba do navegador</span>
+          <h2>Frase do título</h2>
+          <p class="sub">É a frase que fica lá em cima, na <b>aba do navegador</b>, ao lado do favicon. Totalmente separada do nome da loja.</p>
+          <label>Frase do título</label>
+          <input type="text" id="brand" placeholder="Ex.: Ar Condicionado Split, Inverter e Portátil"/>
+          <label>Complemento do título (opcional)</label>
+          <input type="text" id="titleSuffix" placeholder="Ex.: Ar Condicionado e Climatização"/>
+          <div class="field-hint">Vai aparecer na aba: <span id="titlePrev" style="color:#334155;font-weight:600"></span></div>
+        </div>
+        <div class="card" style="margin-bottom:16px">
+          <h2>Ícone da aba (favicon)</h2>
+          <p class="sub">É a imagenzinha que aparece na aba do navegador, ao lado do título.</p>
+          <div class="row">
+            <img class="prev" id="favPrev" alt="favicon"/>
+            <div style="flex:1;min-width:220px">
+              <label>Link do ícone (favicon)</label>
+              <input type="text" id="favicon" placeholder="https://… (.png ou .ico)"/>
+              <label>…ou enviar arquivo</label>
+              <input class="file" type="file" id="faviconFile" accept="image/*"/>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Descrição do site</h2>
+          <p class="sub">Texto usado por buscadores (Google) e ao compartilhar o link do site.</p>
+          <label for="metaDescription">Descrição</label>
+          <input type="text" id="metaDescription" placeholder="Ex.: Ar-condicionado com os melhores preços e frete grátis"/>
+        </div>
+      </section>
+
+      <!-- WHATSAPP -->
+      <section class="pane" data-pane="whats">
+        <div class="card">
+          <h2>WhatsApp do vendedor</h2>
+          <p class="sub">Número para onde o cliente é levado ao clicar em “Ir para pagamento”, no fim do checkout. Use código do país e DDD (ex.: 55 28 99999-0000).</p>
+          <label for="whatsapp">Número</label>
+          <input type="text" id="whatsapp" inputmode="tel" placeholder="55 28 99999-0000"/>
+          <p class="sub" style="margin-top:10px">Depois de salvar, publique pelo menu “Publicar” para valer no site.</p>
+        </div>
+      </section>
+
+      <!-- RODAPÉ -->
+      <section class="pane" data-pane="rodape">
+        <div class="card">
+          <h2>Campos do rodapé</h2>
+          <p class="sub">É aqui que ficavam os “Campo a preencher”.</p>
+          <label>E-mail de contato</label>
+          <p class="sub" style="margin:-2px 0 6px">Este e-mail é usado em todos os lugares do site.</p>
+          <input type="email" id="footerEmail" placeholder="contato@suamarca.com.br"/>
+          <label>Título de redes sociais</label>
+          <input type="text" id="footerSocial" placeholder="REDES SOCIAIS"/>
+          <label>Texto promocional</label>
+          <input type="text" id="footerInfo2" placeholder="Acompanhe nossas promoções e novidades"/>
+          <label>Razão social / CNPJ</label>
+          <textarea id="footerInfo3" rows="3" placeholder="Razão Social — CNPJ 00.000.000/0001-00"></textarea>
+          <label>Endereço</label>
+          <input type="text" id="footerAddress" placeholder="Rua Exemplo, 123 - Centro"/>
+          <label>CEP / Cidade</label>
+          <input type="text" id="footerCep" placeholder="CEP 00000-000 — Cidade / UF"/>
+        </div>
+        <div class="card">
+          <h2>Parte cinza e ícones</h2>
+          <p class="sub">Arraste as barras azuis na prévia para aumentar a parte cinza para cima ou para baixo, ou use os controles. Celular e computador têm medidas separadas.</p>
+          <div class="seg" id="symSeg"><button type="button" data-sd="M" class="on">Celular</button><button type="button" data-sd="D">Computador</button></div>
+          <div class="pvbox" id="pfbox" style="margin-bottom:18px"><iframe id="pf" title="Prévia do rodapé" scrolling="no" tabindex="-1"></iframe><div class="fh" id="fhT" title="Arraste para cima ou para baixo"><i></i></div><div class="fh" id="fhB" title="Arraste para cima ou para baixo"><i></i></div></div>
+          <div class="syms">
+            <div><label for="ft">Aumentar para cima <output id="oft"></output></label><input type="range" id="ft" min="0" max="200"/></div>
+            <div><label for="fb">Aumentar para baixo <output id="ofb"></output></label><input type="range" id="fb" min="0" max="200"/></div>
+            <div><label for="fp">Ícones de pagamento <output id="ofp"></output></label><input type="range" id="fp" min="20" max="80"/></div>
+            <div><label for="fs">Ícones das redes sociais <output id="ofs"></output></label><input type="range" id="fs" min="14" max="60"/></div>
+          </div>
+          <button type="button" class="btn sec sm" id="fReset" style="margin-top:12px">Voltar ao padrão</button>
+          <h2 style="margin-top:28px">Símbolos do rodapé</h2>
+          <p class="sub">Aparecem na parte cinza, abaixo das formas de pagamento. Sem link nem texto, o espaço some.</p>
+          <div class="syms">
+          <div><h3>Esquerda</h3>
+            <label for="sym1Img">Link do SVG ou imagem</label><input type="text" id="sym1Img" placeholder="https://…/logo.svg"/><p class="symmsg" id="symMsg1"></p>
+            <label class="drop" for="sym1File" style="margin-top:4px">⬆︎ Enviar imagem do computador</label><input type="file" id="sym1File" accept="image/*" hidden/>
+            <label for="sym1Text">Texto acima (opcional)</label><input type="text" id="sym1Text" maxlength="30" placeholder="Ex.: Desenvolvido por"/>
+            <label for="sym1Link">Abrir ao clicar (opcional)</label><input type="text" id="sym1Link" placeholder="https://…"/>
+            <label for="s1h">Tamanho <output id="o1h"></output></label><input type="range" id="s1h" min="12" max="140"/>
+            <label for="s1x">Posição horizontal <output id="o1x"></output></label><input type="range" id="s1x" min="-150" max="150"/>
+            <label for="s1y">Posição vertical <output id="o1y"></output></label><input type="range" id="s1y" min="-60" max="60"/>
+            <button type="button" class="btn sec sm" id="s1r" style="margin-top:12px">Voltar ao padrão</button></div>
+          <div><h3>Direita</h3>
+            <label for="sym2Img">Link do SVG ou imagem</label><input type="text" id="sym2Img" placeholder="https://…/logo.svg"/><p class="symmsg" id="symMsg2"></p>
+            <label class="drop" for="sym2File" style="margin-top:4px">⬆︎ Enviar imagem do computador</label><input type="file" id="sym2File" accept="image/*" hidden/>
+            <label for="sym2Text">Texto acima (opcional)</label><input type="text" id="sym2Text" maxlength="30" placeholder="Ex.: Desenvolvido por"/>
+            <label for="sym2Link">Abrir ao clicar (opcional)</label><input type="text" id="sym2Link" placeholder="https://…"/>
+            <label for="s2h">Tamanho <output id="o2h"></output></label><input type="range" id="s2h" min="12" max="140"/>
+            <label for="s2x">Posição horizontal <output id="o2x"></output></label><input type="range" id="s2x" min="-150" max="150"/>
+            <label for="s2y">Posição vertical <output id="o2y"></output></label><input type="range" id="s2y" min="-60" max="60"/>
+            <button type="button" class="btn sec sm" id="s2r" style="margin-top:12px">Voltar ao padrão</button></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SIMBOLOS RODAPE CHECKOUT -->
+      <section class="pane" data-pane="simbck">
+        <div class="card">
+          <h2>Símbolos rodapé checkout</h2>
+          <p class="sub">Aparecem na faixa escura no fim da página de checkout; prefira imagens claras. São separados dos símbolos do rodapé da loja. Sem link nem texto, o espaço some.</p>
+          <div class="seg" id="csymSeg"><button type="button" data-cd="M" class="on">Celular</button><button type="button" data-cd="D">Computador</button></div>
+          <div class="pvbox" id="pcbox" style="margin-bottom:18px"><iframe id="pc" title="Prévia do rodapé do checkout" scrolling="no" tabindex="-1"></iframe></div>
+          <div class="syms">
+          <div><h3>Esquerda</h3>
+            <label for="csym1Img">Link do SVG ou imagem</label><input type="text" id="csym1Img" placeholder="https://…/logo.svg"/><p class="symmsg" id="csymMsg1"></p>
+            <label class="drop" for="csym1File" style="margin-top:4px">⬆︎ Enviar imagem do computador</label><input type="file" id="csym1File" accept="image/*" hidden/>
+            <label for="csym1Text">Texto acima (opcional)</label><input type="text" id="csym1Text" maxlength="30" placeholder="Ex.: Desenvolvido por"/>
+            <label for="csym1Link">Abrir ao clicar (opcional)</label><input type="text" id="csym1Link" placeholder="https://…"/>
+            <label for="c1h">Tamanho <output id="oc1h"></output></label><input type="range" id="c1h" min="12" max="140"/>
+            <label for="c1x">Posição horizontal <output id="oc1x"></output></label><input type="range" id="c1x" min="-150" max="150"/>
+            <label for="c1y">Posição vertical <output id="oc1y"></output></label><input type="range" id="c1y" min="-60" max="60"/>
+            <button type="button" class="btn sec sm" id="c1r" style="margin-top:12px">Voltar ao padrão</button></div>
+          <div><h3>Direita</h3>
+            <label for="csym2Img">Link do SVG ou imagem</label><input type="text" id="csym2Img" placeholder="https://…/logo.svg"/><p class="symmsg" id="csymMsg2"></p>
+            <label class="drop" for="csym2File" style="margin-top:4px">⬆︎ Enviar imagem do computador</label><input type="file" id="csym2File" accept="image/*" hidden/>
+            <label for="csym2Text">Texto acima (opcional)</label><input type="text" id="csym2Text" maxlength="30" placeholder="Ex.: Desenvolvido por"/>
+            <label for="csym2Link">Abrir ao clicar (opcional)</label><input type="text" id="csym2Link" placeholder="https://…"/>
+            <label for="c2h">Tamanho <output id="oc2h"></output></label><input type="range" id="c2h" min="12" max="140"/>
+            <label for="c2x">Posição horizontal <output id="oc2x"></output></label><input type="range" id="c2x" min="-150" max="150"/>
+            <label for="c2y">Posição vertical <output id="oc2y"></output></label><input type="range" id="c2y" min="-60" max="60"/>
+            <button type="button" class="btn sec sm" id="c2r" style="margin-top:12px">Voltar ao padrão</button></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PRODUTOS -->
+      <section class="pane" data-pane="produtos">
+        <div class="card">
+          <h2>Imagem dos produtos</h2>
+          <p class="sub">Padrão: imagem original (CDN) — leve. Troque por upload ou link quando quiser; vazio volta ao padrão.</p>
+          <div class="ptools">
+            <div class="search"><span class="mg">⌕</span><input type="text" id="psearch" placeholder="Buscar por nome ou código…"/></div>
+            <span class="badge cdn" id="cntCdn">0 padrão</span>
+            <span class="badge own" id="cntOwn">0 personalizadas</span>
+          </div>
+          <div class="pgrid" id="plist"></div>
+        </div>
+      </section>
+
+      <!-- DADOS -->
+      <section class="pane" data-pane="dados">
+        <div class="card">
+          <h2>Publicar para todos os visitantes</h2>
+          <p class="sub"><b>Salvar</b> guarda só neste navegador (rascunho). <b>Publicar</b> envia para o banco e fica visível para <b>todos os visitantes na hora</b>, em qualquer navegador ou celular.</p>
+          <button class="btn" id="publicar" style="font-size:15px;padding:12px 18px">⬆︎ Publicar para todos os visitantes</button>
+          <p class="sub" id="pubmsg" style="margin-top:10px"></p>
+          <h3 style="margin:26px 0 10px;font-size:14px;color:var(--mut)">Avançado (opcional)</h3>
+          <div class="grid cols-3">
+            <button class="btn sec" id="export">⬇︎ Exportar config.json</button>
+            <button class="btn sec" id="import">⬆︎ Importar config.json</button>
+            <button class="btn sec" id="reset">↺ Restaurar padrão</button>
+          </div>
+          <input type="file" id="importFile" accept="application/json,.json" hidden/>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+<div class="toasts" id="toasts"></div>
+
+<script>
+(function(){
+  "use strict";
+  var LS="siteConfig", PH="assets/placeholder-prod.svg", LPH="assets/placeholder-logo.svg";
+  var DEFAULTS={brand:"SUA MARCA",titleSuffix:"",logo:"",footerEmail:"contato@suamarca.com.br",
+    footerSocial:"REDES SOCIAIS",footerInfo2:"Acompanhe nossas promoções e novidades",
+    footerInfo3:"Razão Social — CNPJ 00.000.000/0001-00",
+    footerAddress:"Rua Exemplo, 123 - Centro",footerCep:"CEP 00000-000 — Cidade / UF",
+    favicon:"",metaDescription:"",whatsapp:"999999",sym1Text:"",sym1Img:"",sym1Link:"",sym2Text:"",sym2Img:"",sym2Link:"",sym1M:{h:28,x:0,y:0},sym1D:{h:28,x:0,y:0},sym2M:{h:28,x:0,y:0},sym2D:{h:28,x:0,y:0},footM:{t:26,b:32,p:46,s:24},footD:{t:44,b:53,p:34,s:24},csym1Text:"",csym1Img:"",csym1Link:"",csym1M:{h:28,x:0,y:0},csym1D:{h:28,x:0,y:0},csym2Text:"",csym2Img:"",csym2Link:"",csym2M:{h:28,x:0,y:0},csym2D:{h:28,x:0,y:0},logoM:{w:150,x:0,y:0},logoD:{w:114,x:0,y:0},products:{}};
+  var cfg={}, products=[], dirty=false;
+  var $=function(s){return document.querySelector(s);};
+  // reduz a foto antes de guardar (o navegador só guarda cerca de 5 MB)
+  function readImg(f,max,cb){var r=new FileReader();r.onload=function(){
+    if(/svg|icon/.test(f.type))return cb(r.result);
+    var im=new Image();im.onload=function(){var k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");
+      c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);cb(c.toDataURL("image/webp",.85));};
+    im.onerror=function(){toast("Não consegui ler essa imagem");};im.src=r.result;};r.readAsDataURL(f);}
+  function clone(o){return JSON.parse(JSON.stringify(o));}
+
+  // ---- toast ----
+  function toast(msg,ok){var t=document.createElement("div");t.className="toast"+(ok?" ok":"");t.innerHTML=(ok?"✓ ":"")+msg;
+    $("#toasts").appendChild(t);setTimeout(function(){t.style.opacity="0";t.style.transition=".4s";setTimeout(function(){t.remove();},400);},2600);}
+
+  // ---- load ----
+  var API=window.LOJA_API||{url:"https://rtrigmekfyfvtwemtsyg.supabase.co",key:"sb_publishable_1gmZCw_sTThUZHD4PcAM9Q_GkhcCfpo"};
+  function dbCfg(){return fetch(API.url+"/rest/v1/ar_config?select=cfg&id=eq.1",{headers:{apikey:API.key},cache:"no-cache"}).then(function(r){return r.ok?r.json():null;}).then(function(a){return a&&a[0]&&a[0].cfg?a[0].cfg:null;}).catch(function(){return null;});}
+  function load(){
+    // base = o que está publicado no banco; por cima, o rascunho salvo neste navegador
+    var l=null;try{l=JSON.parse(localStorage.getItem(LS)||"null");}catch(e){}
+    Promise.all([
+      fetch("assets/config.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}),
+      dbCfg()
+    ]).then(function(res){
+      var file=res[0]||{},db=res[1]||{};
+      cfg=Object.assign(clone(DEFAULTS),file,db,l||{});
+      cfg.products=Object.assign({},file.products||{},db.products||{},(l&&l.products)||{});
+      start();
+    });
+  }
+  function start(){fillForm();loadProducts();setDirty(false);}
+
+  // ---- nav ----
+  var titles={overview:"Visão geral",loja:"Logo",titulo:"Título da aba",whats:"WhatsApp",rodape:"Rodapé",simbck:"Símbolos rodapé checkout",produtos:"Produtos",dados:"Publicar"};
+  function go(tab){
+    document.querySelectorAll("#nav a").forEach(function(a){a.classList.toggle("on",a.getAttribute("data-tab")===tab);});
+    document.querySelectorAll("[data-pane]").forEach(function(s){s.classList.toggle("on",s.getAttribute("data-pane")===tab);});
+    $("#title").textContent=titles[tab]||"";$("#side").classList.remove("open");
+    if(tab==="overview")stats();if(tab==="loja")syncLogo();if(tab==="rodape")syncSym();if(tab==="simbck")syncC();
+  }
+  document.querySelectorAll("#nav a[data-tab]").forEach(function(a){a.onclick=function(e){e.preventDefault();go(a.getAttribute("data-tab"));};});
+  document.querySelectorAll("[data-go]").forEach(function(b){b.onclick=function(){go(b.getAttribute("data-go"));};});
+  $("#hamb").onclick=function(){$("#side").classList.toggle("open");};
+
+  // ---- form ----
+  var ids=["whatsapp","brand","titleSuffix","logo","favicon","metaDescription","footerEmail","footerSocial","footerInfo2","footerInfo3","footerAddress","footerCep","sym1Text","sym1Img","sym1Link","sym2Text","sym2Img","sym2Link","csym1Text","csym1Img","csym1Link","csym2Text","csym2Img","csym2Link"];
+  function fillForm(){ids.forEach(function(k){var el=$("#"+k);if(el)el.value=/^data:/.test(cfg[k]||"")?"":cfg[k]||"";});sync();}
+  function readForm(){ids.forEach(function(k){var el=$("#"+k);if(el&&!(!el.value&&/^data:/.test(cfg[k]||"")))cfg[k]=el.value;});}
+  function sync(){
+    $("#miniBrand").textContent=cfg.brand||"SUA MARCA";
+    $("#miniLogo").src=cfg.logo||LPH;
+    $("#logoPrev").src=cfg.logo||LPH;
+    syncLogo();syncSym();syncC();
+    var fp=$("#favPrev"); if(fp) fp.src=cfg.favicon||LPH;
+    $("#titlePrev").textContent=(cfg.brand||"SUA MARCA")+(cfg.titleSuffix?" - "+cfg.titleSuffix:"");
+  }
+  ["brand","titleSuffix"].forEach(function(k){var e=$("#"+k);e&&e.addEventListener("input",function(){cfg[k]=this.value;sync();});});
+  $("#logo").addEventListener("input",function(){cfg.logo=this.value;sync();});
+  $("#logoFile").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;readImg(f,600,function(d){cfg.logo=d;$("#logo").value="";sync();setDirty(true);toast("Logo carregado");});});
+  $("#favicon").addEventListener("input",function(){cfg.favicon=this.value;sync();});
+  $("#faviconFile").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;readImg(f,128,function(d){cfg.favicon=d;$("#favicon").value="";sync();setDirty(true);toast("Ícone carregado");});});
+
+  // ---- símbolos do rodapé: tamanho e posição com prévia ao vivo ----
+  var sdev="M",ffocus="",fk=1,fgray=0;
+  function fo(){var k="foot"+sdev;cfg[k]=Object.assign({},DEFAULTS[k],cfg[k]);return cfg[k];}
+  function so(n){var k="sym"+n+sdev;if(!cfg[k])cfg[k]=clone(DEFAULTS[k]);return cfg[k];}
+  function postF(){var f=$("#pf");if(!f.src)return;var o={};[1,2].forEach(function(n){["Text","Img","Link"].forEach(function(k){o["sym"+n+k]=(k==="Img"&&!$("#sym"+n+k).value?(cfg["sym"+n+"Img"]||""):$("#sym"+n+k).value);});["M","D"].forEach(function(d){o["sym"+n+d]=cfg["sym"+n+d];});});o.footM=cfg.footM;o.footD=cfg.footD;
+    f.contentWindow.postMessage({type:"foot-preview",cfg:o,focus:ffocus},location.origin);}
+  function fitF(){var b=$("#pfbox"),w=b.parentNode.clientWidth-40;if(w<50)return;var W=sdev==="M"?375:1280,H=Math.min(900,Math.max(sdev==="M"?420:620,Math.ceil(fgray)+110)),k=Math.min(1,w/W),f=$("#pf");fk=k;
+    f.style.width=W+"px";f.style.height=H+"px";f.style.transform="scale("+k+")";b.style.width=W*k+"px";b.style.height=H*k+"px";
+    if(!f.getAttribute("src"))f.src="index.html?preview=1&foot=1";}
+  function syncSym(){if(!cfg.products)return;[1,2].forEach(function(n){var o=so(n);["h","x","y"].forEach(function(a){$("#s"+n+a).value=o[a];$("#o"+n+a).textContent=o[a]+" px";});var mm=$("#symMsg"+n);if(mm&&/^data:/.test(cfg["sym"+n+"Img"]||""))mm.textContent="Imagem do computador carregada ✓";});syncFoot();fitF();postF();}
+  // parte cinza e ícones: controles e alças de arrastar na prévia
+  function syncFoot(){var o=fo();$("#fp").max=sdev==="M"?80:66;["t","b","p","s"].forEach(function(a){$("#f"+a).value=o[a];$("#of"+a).textContent=o[a]+" px";});}
+  function setFoot(a,v){fo()[a]=v;ffocus=a==="s"?"social":"";syncFoot();postF();}
+  ["t","b","p","s"].forEach(function(a){$("#f"+a).addEventListener("input",function(){setFoot(a,+this.value);});});
+  $("#fReset").onclick=function(){cfg["foot"+sdev]=clone(DEFAULTS["foot"+sdev]);ffocus="";syncSym();setDirty(true);};
+  [["#fhT","t",-1],["#fhB","b",1]].forEach(function(h){var el=$(h[0]),y0=null,v0=0;
+    el.addEventListener("pointerdown",function(e){y0=e.clientY;v0=fo()[h[1]];el.setPointerCapture(e.pointerId);e.preventDefault();});
+    el.addEventListener("pointermove",function(e){if(y0===null)return;setFoot(h[1],Math.max(0,Math.min(200,Math.round(v0+h[2]*(e.clientY-y0)/fk))));setDirty(true);});
+    ["pointerup","pointercancel"].forEach(function(t){el.addEventListener(t,function(){y0=null;});});});
+  window.addEventListener("message",function(e){if(e.origin!==location.origin||e.source!==$("#pf").contentWindow||!e.data||e.data.type!=="foot-size")return;
+    var g=e.data.bottom-e.data.top,H=parseFloat($("#pf").style.height)||0;if(Math.abs(g-fgray)>.5){fgray=g;fitF();setTimeout(postF,120);}
+    [["#fhT",e.data.top],["#fhB",e.data.bottom]].forEach(function(p){var el=$(p[0]),on=p[1]>=0&&p[1]<=H+2;el.style.display=on?"flex":"none";el.style.top=Math.min(p[1]*fk,H*fk-11)+"px";});});
+  [1,2].forEach(function(n){
+    ["h","x","y"].forEach(function(a){$("#s"+n+a).addEventListener("input",function(){so(n)[a]=+this.value;$("#o"+n+a).textContent=this.value+" px";postF();});});
+    $("#s"+n+"r").onclick=function(){cfg["sym"+n+sdev]=clone(DEFAULTS["sym"+n+sdev]);syncSym();setDirty(true);};
+    ["Text","Img","Link"].forEach(function(k){$("#sym"+n+k).addEventListener("input",postF);});
+    (function(n){var sf=$("#sym"+n+"File");if(sf)sf.addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;readImg(f,400,function(d){cfg["sym"+n+"Img"]=d;$("#sym"+n+"Img").value="";$("#symMsg"+n).textContent="Imagem do computador carregada ✓";postF();setDirty(true);toast("Imagem carregada");});});})(n);
+    $("#sym"+n+"Img").addEventListener("input",function(){var u=this.value.trim(),m=$("#symMsg"+n),el=this;m.textContent="";if(!u)return;
+      if(!/^https:\/\//i.test(u)){m.textContent="Use um link que comece com https://";return;}
+      var i=new Image();i.onerror=function(){if(el.value.trim()===u)m.textContent="Este link não abriu como imagem.";};i.src=u;});});
+  document.querySelectorAll("#symSeg [data-sd]").forEach(function(b){b.onclick=function(){sdev=b.getAttribute("data-sd");
+    document.querySelectorAll("#symSeg [data-sd]").forEach(function(x){x.classList.toggle("on",x===b);});syncSym();};});
+  window.addEventListener("message",function(e){if(e.origin===location.origin&&e.source===$("#pf").contentWindow&&e.data&&e.data.type==="logo-preview-ready")postF();});
+  window.addEventListener("resize",fitF);
+
+  // ---- símbolos do rodapé do checkout (separados dos da loja) ----
+  var cdev="M";
+  function co(n){var k="csym"+n+cdev;if(!cfg[k])cfg[k]=clone(DEFAULTS[k]);return cfg[k];}
+  function postC(){var f=$("#pc");if(!f.src)return;var o={};[1,2].forEach(function(n){["Text","Img","Link"].forEach(function(k){o["csym"+n+k]=(k==="Img"&&!$("#csym"+n+k).value?(cfg["csym"+n+"Img"]||""):$("#csym"+n+k).value);});["M","D"].forEach(function(d){o["csym"+n+d]=cfg["csym"+n+d];});});
+    f.contentWindow.postMessage({type:"foot-preview",cfg:o},location.origin);}
+  function fitC(){var b=$("#pcbox"),w=b.parentNode.clientWidth-40;if(w<50)return;var W=cdev==="M"?375:1440,H=cdev==="M"?420:440,k=Math.min(1,w/W),f=$("#pc");
+    f.style.width=W+"px";f.style.height=H+"px";f.style.transform="scale("+k+")";b.style.width=W*k+"px";b.style.height=H*k+"px";
+    if(!f.getAttribute("src"))f.src="checkout.html?preview=1&foot=1";}
+  function syncC(){if(!cfg.products)return;[1,2].forEach(function(n){var o=co(n);["h","x","y"].forEach(function(a){$("#c"+n+a).value=o[a];$("#oc"+n+a).textContent=o[a]+" px";});var mm=$("#csymMsg"+n);if(mm&&/^data:/.test(cfg["csym"+n+"Img"]||""))mm.textContent="Imagem do computador carregada ✓";});fitC();postC();}
+  [1,2].forEach(function(n){
+    ["h","x","y"].forEach(function(a){$("#c"+n+a).addEventListener("input",function(){co(n)[a]=+this.value;$("#oc"+n+a).textContent=this.value+" px";postC();});});
+    $("#c"+n+"r").onclick=function(){cfg["csym"+n+cdev]=clone(DEFAULTS["csym"+n+cdev]);syncC();setDirty(true);};
+    ["Text","Img","Link"].forEach(function(k){$("#csym"+n+k).addEventListener("input",postC);});
+    (function(n){var cf=$("#csym"+n+"File");if(cf)cf.addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;readImg(f,400,function(d){cfg["csym"+n+"Img"]=d;$("#csym"+n+"Img").value="";$("#csymMsg"+n).textContent="Imagem do computador carregada ✓";postC();setDirty(true);toast("Imagem carregada");});});})(n);
+    $("#csym"+n+"Img").addEventListener("input",function(){var u=this.value.trim(),m=$("#csymMsg"+n),el=this;m.textContent="";if(!u)return;
+      if(!/^https:\/\//i.test(u)){m.textContent="Use um link que comece com https://";return;}
+      var i=new Image();i.onerror=function(){if(el.value.trim()===u)m.textContent="Este link não abriu como imagem.";};i.src=u;});});
+  document.querySelectorAll("#csymSeg [data-cd]").forEach(function(b){b.onclick=function(){cdev=b.getAttribute("data-cd");
+    document.querySelectorAll("#csymSeg [data-cd]").forEach(function(x){x.classList.toggle("on",x===b);});syncC();};});
+  window.addEventListener("message",function(e){if(e.origin===location.origin&&e.source===$("#pc").contentWindow&&e.data&&e.data.type==="logo-preview-ready")postC();});
+  window.addEventListener("resize",fitC);
+
+  // ---- logo: tamanho e posição com prévia ao vivo ----
+  var dev="M",LW={M:375,D:1280},LH={M:260,D:300};
+  function lg(){var k="logo"+dev;if(!cfg[k])cfg[k]=clone(DEFAULTS[k]);return cfg[k];}
+  function post(){var f=$("#pv");if(f.contentWindow)f.contentWindow.postMessage({type:"logo-preview",cfg:{logo:cfg.logo?new URL(cfg.logo,location.href).href:"",logoM:cfg.logoM,logoD:cfg.logoD}},location.origin);}
+  function fit(){var b=$("#pvbox"),w=b.parentNode.clientWidth-40;if(w<50)return;var k=Math.min(1,w/LW[dev]),f=$("#pv");
+    f.style.width=LW[dev]+"px";f.style.height=LH[dev]+"px";f.style.transform="scale("+k+")";b.style.width=LW[dev]*k+"px";b.style.height=LH[dev]*k+"px";}
+  function syncLogo(){if(!cfg.products)return;var o=lg();["W","X","Y"].forEach(function(a){$("#lg"+a).value=o[a.toLowerCase()];$("#o"+a).textContent=o[a.toLowerCase()]+" px";});fit();post();}
+  ["W","X","Y"].forEach(function(a){$("#lg"+a).addEventListener("input",function(){lg()[a.toLowerCase()]=+this.value;$("#o"+a).textContent=this.value+" px";post();});});
+  document.querySelectorAll("#logoCtl [data-dev]").forEach(function(b){b.onclick=function(){dev=b.getAttribute("data-dev");
+    document.querySelectorAll("#logoCtl [data-dev]").forEach(function(x){x.classList.toggle("on",x===b);});syncLogo();};});
+  $("#lgReset").onclick=function(){cfg["logo"+dev]=clone(DEFAULTS["logo"+dev]);syncLogo();setDirty(true);};
+  window.addEventListener("message",function(e){if(e.origin===location.origin&&e.source===$("#pv").contentWindow&&e.data&&e.data.type==="logo-preview-ready")post();});
+  window.addEventListener("resize",fit);
+
+  // ---- products ----
+  function loadProducts(){fetch("assets/products.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():[];})
+    .then(function(l){products=l||[];render("");stats();}).catch(function(){products=[];});}
+  function ownCount(){var n=0;for(var k in cfg.products)if(cfg.products[k]&&cfg.products[k].img)n++;return n;}
+  function render(q){
+    var box=$("#plist");box.innerHTML="";q=(q||"").toLowerCase().replace(/^#/,"").trim();
+    var hits=products.filter(function(p){return !q||(p.name||"").toLowerCase().indexOf(q)>=0||codeOf(p.id).toLowerCase().indexOf(q)>=0;});
+    if(!hits.length)box.innerHTML='<p class="sub">Nenhum produto com esse nome ou código.</p>';
+    hits
+    .forEach(function(p){
+      var ov=(cfg.products[p.id]&&cfg.products[p.id].img)||"";
+      var div=document.createElement("div");div.className="pcard";
+      div.innerHTML='<img class="ph" src="'+esc(ov||p.thumb||PH)+'" onerror="this.src=\''+PH+'\'" alt=""/>'+
+        '<div class="meta"><div class="nm">'+escH(p.name)+'</div>'+
+        '<div class="id">#<span class="cd">'+escH(codeOf(p.id))+'</span> <span class="badge '+(ov?"own":"cdn")+'">'+(ov?"sua imagem":"padrão")+'</span></div>'+
+        '<div class="two"><label>Código<input type="text" class="f-code" maxlength="30" value="'+esc(codeOf(p.id))+'"/></label>'+
+        '<label>Selo na foto<input type="text" class="f-selo" maxlength="18" placeholder="Ex.: OFERTA" value="'+esc((cfg.products[p.id]||{}).selo)+'"/></label></div>'+
+        '<input type="text" class="f-img" placeholder="Colar link da imagem…" value="'+esc(ov&&ov.indexOf("data:")!==0?ov:"")+'"/>'+
+        '<div class="acts"><label class="btn sec sm" style="cursor:pointer">⬆︎ Enviar<input type="file" accept="image/*" hidden/></label>'+
+        '<button class="btn ghost sm rm">Remover</button></div></div>';
+      var txt=div.querySelector('.f-img'),file=div.querySelector('input[type=file]'),img=div.querySelector('img.ph'),badge=div.querySelector('.badge'),rm=div.querySelector('.rm');
+      function mark(v){badge.className="badge "+(v?"own":"cdn");badge.textContent=v?"sua imagem":"padrão";}
+      txt.addEventListener("input",function(){setP(p.id,this.value);img.src=this.value||p.thumb||PH;mark(this.value);setDirty(true);stats();});
+      file.addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;
+        readImg(f,900,function(d){setP(p.id,d);img.src=d;txt.value="";mark(true);setDirty(true);stats();toast("Imagem carregada");});});
+      var fc=div.querySelector(".f-code");
+      fc.addEventListener("input",function(){var v=this.value.trim();setF(p.id,"code",v===p.id?"":v);div.querySelector(".cd").textContent=codeOf(p.id);
+        var dup=products.some(function(o){return o.id!==p.id&&codeOf(o.id).toLowerCase()===codeOf(p.id).toLowerCase();});
+        fc.classList.toggle("dup",dup);fc.title=dup?"Outro produto já usa este código":"";});
+      div.querySelector(".f-selo").addEventListener("input",function(){setF(p.id,"selo",this.value.trim());});
+      rm.addEventListener("click",function(){setP(p.id,"");txt.value="";img.src=p.thumb||PH;mark(false);setDirty(true);stats();});
+      box.appendChild(div);
+    });
+  }
+  function codeOf(id){return String((cfg.products[id]||{}).code||id);}
+  function setF(id,k,v){var o=cfg.products[id]||{};if(v)o[k]=v;else delete o[k];if(Object.keys(o).length)cfg.products[id]=o;else delete cfg.products[id];}
+  function setP(id,v){setF(id,"img",v);}
+  $("#psearch").addEventListener("input",function(){render(this.value);});
+  function stats(){var own=ownCount();$("#stProd")&&($("#stProd").textContent=products.length);
+    $("#stOwn")&&($("#stOwn").textContent=own);
+    $("#cntOwn").textContent=own+" personalizadas";$("#cntCdn").textContent=(products.length-own)+" padrão";}
+
+  function esc(s){return(s||"").replace(/"/g,"&quot;");}
+  function escH(s){return(s||"").replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c];});}
+
+  // ---- dirty / save ----
+  function setDirty(v){dirty=v;$("#dirty").classList.toggle("on",v);}
+  document.addEventListener("input",function(e){if(e.target.closest(".content"))setDirty(true);});
+  $("#save").onclick=function(){readForm();try{localStorage.setItem(LS,JSON.stringify(cfg));}catch(e){toast("Não salvou: fotos demais para o navegador. Use links nas imagens.");return;}setDirty(false);toast("Salvo neste navegador",true);};
+
+  // ---- publicar para todos (grava no banco; vale para todos os visitantes na hora) ----
+  $("#publicar").onclick=function(){
+    readForm();
+    var sb=window.PainelAuth&&window.PainelAuth.sb;
+    var m=$("#pubmsg");
+    if(!sb){m.textContent="Entre no painel para publicar.";return;}
+    var btn=this,old=btn.innerHTML;btn.disabled=true;btn.textContent="Publicando…";m.textContent="";
+    sb.from("ar_config").update({cfg:cfg,atualizado_em:new Date().toISOString()}).eq("id",1).select().then(function(r){
+      btn.disabled=false;btn.innerHTML=old;
+      if(r.error||!r.data||!r.data.length){m.textContent="Não consegui publicar. Confira se você entrou com o 2FA.";toast("Não publicou");return;}
+      try{localStorage.setItem(LS,JSON.stringify(cfg));}catch(e){}
+      setDirty(false);m.textContent="Publicado! Já está no ar para todos os visitantes.";toast("Publicado para todos!",true);
+    }).catch(function(){btn.disabled=false;btn.innerHTML=old;m.textContent="Falha de conexão ao publicar. Tente de novo.";});
+  };
+
+  // ---- export / import / reset ----
+  $("#export").onclick=function(){readForm();var b=new Blob([JSON.stringify(cfg,null,2)],{type:"application/json"});
+    var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="config.json";a.click();toast("config.json exportado",true);};
+  $("#import").onclick=function(){$("#importFile").click();};
+  $("#importFile").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();
+    r.onload=function(){try{var j=JSON.parse(r.result);cfg=Object.assign(clone(DEFAULTS),j);cfg.products=j.products||{};fillForm();render($("#psearch").value);stats();setDirty(true);toast("Importado — revise e salve");}catch(err){toast("JSON inválido");}};r.readAsText(f);});
+  $("#reset").onclick=function(){if(!confirm("Restaurar tudo para o padrão?"))return;localStorage.removeItem(LS);cfg=clone(DEFAULTS);fillForm();render("");stats();setDirty(true);toast("Padrão restaurado");};
+
+  // beforeunload guard
+  window.addEventListener("beforeunload",function(e){if(dirty){e.preventDefault();e.returnValue="";}});
+
+  load();
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/loja-api.js"></script>
+<script src="assets/painel-auth.js"></script>
+<script>
+  PainelAuth.guard({ table: "ar_admins", label: "painel admin" }).then(function () {
+    var b = document.getElementById("sair"); if (b) b.onclick = function () { PainelAuth.signOut(); };
+  });
+</script>
+</body>
+</html>
