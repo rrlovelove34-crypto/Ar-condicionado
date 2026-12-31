@@ -34,6 +34,11 @@ export default async function middleware(request) {
     if (!htmlRes || !htmlRes.ok) return; // não consegui ler o HTML: segue normal
     let html = await htmlRes.text();
 
+    // Segurança: só mexe se for mesmo a página real da loja. Em endereços *.vercel.app
+    // com proteção de acesso, a leitura interna pode retornar a tela de login da Vercel —
+    // nesse caso não alteramos nada e deixamos a resposta seguir normal.
+    if (!/data-react-helmet="true"/.test(html)) return;
+
     const cfg = (cfgJson && cfgJson[0] && cfgJson[0].cfg) || {};
     const title = cfg.shareTitle || cfg.brand || '';
     const desc = cfg.metaDescription || '';
