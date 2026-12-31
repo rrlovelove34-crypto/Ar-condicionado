@@ -161,6 +161,47 @@
     buildMenu(h.querySelector(".m-menu"));
   }
 
+  // ---------- Oferta de inauguração: 20% OFF no preço à vista (valor verde) ----------
+  // Altera SOMENTE o preço à vista em destaque (spotPrice / "R$ X à vista"). Não toca em
+  // "de", parcelas, economia, nem em cor/layout: reescreve apenas os dígitos, mantendo os
+  // mesmos spans e classes. Para ENCERRAR a promoção, defina OFERTA = 0.
+  var OFERTA = 0.20;
+  function _ofGrupos(s) { var g = []; while (s.length > 3) { g.unshift(s.slice(-3)); s = s.slice(0, -3); } g.unshift(s); return g; }
+  function _ofRepreco(cc, fator) {
+    if (!cc || cc.getAttribute("data-of")) return;
+    var ints = cc.querySelectorAll('[class*="currencyInteger"]');
+    if (!ints.length) return;
+    var frac = cc.querySelector('[class*="currencyFraction"]');
+    var it = "", a; for (a = 0; a < ints.length; a++) it += ints[a].textContent.replace(/\D/g, "");
+    var fr = frac ? frac.textContent.replace(/\D/g, "") : "00";
+    var val = parseFloat(it + "." + (fr || "0"));
+    if (!isFinite(val)) return;
+    var novo = Math.round(val * fator * 100) / 100;
+    var ni = Math.floor(novo + 1e-9), nf = Math.round((novo - ni) * 100);
+    if (nf === 100) { ni += 1; nf = 0; }
+    var nfs = (nf < 10 ? "0" : "") + nf, grupos = _ofGrupos(String(ni)), b;
+    if (grupos.length === ints.length) {
+      for (b = 0; b < ints.length; b++) ints[b].textContent = grupos[b];
+      if (frac) frac.textContent = nfs;
+    } else {
+      var grp = cc.querySelector('[class*="currencyGroup"]'), clsI = ints[0].className, clsG = grp ? grp.className : "", mid = "", c;
+      for (c = 0; c < grupos.length; c++) { if (c) mid += '<span class="' + clsG + '">.</span>'; mid += '<span class="' + clsI + '">' + grupos[c] + '</span>'; }
+      var code = cc.querySelector('[class*="currencyCode"]'), lit = cc.querySelector('[class*="currencyLiteral"]'), dec = cc.querySelector('[class*="currencyDecimal"]');
+      if (frac) frac.textContent = nfs;
+      cc.innerHTML = (code ? code.outerHTML : "") + (lit ? lit.outerHTML : "") + mid + (dec ? dec.outerHTML : "") + (frac ? frac.outerHTML : "");
+    }
+    cc.setAttribute("data-of", "1");
+  }
+  function aplicarOferta() {
+    if (!OFERTA || OFERTA <= 0) return;
+    try {
+      var sv = document.querySelectorAll('[class*="spotPriceValue"]'), i;
+      for (i = 0; i < sv.length; i++) {
+        try { var cc = sv[i].querySelector('[class*="currencyContainer"]') || sv[i]; _ofRepreco(cc, 1 - OFERTA); } catch (e) {}
+      }
+    } catch (e) {}
+  }
+
   // ---------- aplicar configuração ----------
   function apply(cfg) {
     try { document.title = cfg.brand + (cfg.titleSuffix ? " - " + cfg.titleSuffix : ""); } catch (e) {}
@@ -205,6 +246,7 @@
     wireFilters();
     mobilePaginate();
     buildCookieConsent();
+    aplicarOferta();
   }
 
   // cadeadinho de privacidade + janela de consentimento de cookies
