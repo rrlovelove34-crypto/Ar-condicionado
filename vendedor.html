@@ -116,7 +116,8 @@ $("csv").onclick=function(){var h=["Pedido","Data","Situação","Nome","CPF","Te
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&sb&&!$("app").hidden){document.title="Painel do vendedor";load();}});
 
 // carrega os preços atuais (para avisar quando o pedido foi feito com outro preço)
-fetch("assets/products.json",{cache:"no-cache"}).then(function(r){return r.json();}).then(function(l){l.forEach(function(p){PR[p.id]=p.price;});if(L.length)draw();}).catch(function(){});
+var OFERTA_VEND=0.20; // Oferta de inauguração: 20% OFF sobre o preço à vista (igual ao site.js/checkout.js)
+fetch("assets/products.json",{cache:"no-cache"}).then(function(r){return r.json();}).then(function(l){l.forEach(function(p){PR[p.id]=(OFERTA_VEND>0&&p.pix)?Math.round(p.pix*(1-OFERTA_VEND)*100)/100:p.price;});if(L.length)draw();}).catch(function(){});
 
 // exige login + 2FA antes de mostrar qualquer pedido
 PainelAuth.guard({table:"ar_vendedores",label:"painel do vendedor"}).then(function(ctx){

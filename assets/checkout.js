@@ -248,8 +248,14 @@ window.renderCheckout = function (S) {
   });
   window.addEventListener("storage", function (e) { if (e.key === "cart") draw(); });
 
+  // Oferta de inauguração: 20% OFF sobre o preço à vista (o "valor verde"). Igual ao site.js.
+  // Para ENCERRAR a promoção, defina OFERTA = 0.
+  var OFERTA = 0.20;
   fetch(S.base + "products.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (l) {
-    l.forEach(function (p) { P[p.id] = p; });
+    l.forEach(function (p) {
+      if (OFERTA > 0 && p.pix) p.price = Math.round(p.pix * (1 - OFERTA) * 100) / 100;
+      P[p.id] = p;
+    });
     draw();
     var z = saved("cep"); if (z && (step() !== "cart" || $("#cep"))) lookup(z);
   }).catch(function () { box.innerHTML = '<p class="ck-load">Não foi possível carregar o carrinho. Atualize a página.</p>'; });
